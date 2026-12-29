@@ -259,4 +259,432 @@ landscape = portrait.replace('android:paddingStart="18dp"', 'android:paddingStar
 (res / "layout/fragment_launcher.xml").write_text(portrait, encoding="utf-8")
 (res / "layout-land/fragment_launcher.xml").write_text(landscape, encoding="utf-8")
 
+
+
+# Force the launcher shell to landscape on phones. The game activity itself is
+# already sensorLandscape upstream; this covers the launcher entry and home UI.
+manifest = root / "AndroidManifest.xml"
+manifest_text = manifest.read_text(encoding="utf-8")
+for activity_name in (".TestStorageActivity", ".LauncherActivity"):
+    pattern = re.compile(r'(<activity\b(?=[^>]*android:name="' + re.escape(activity_name) + r'")[^>]*)(>)', re.DOTALL)
+    match = pattern.search(manifest_text)
+    if not match:
+        raise SystemExit(f"Could not find activity declaration for {activity_name}")
+    opening_tag = match.group(1)
+    if "android:screenOrientation=" not in opening_tag:
+        manifest_text = manifest_text[:match.start()] + opening_tag + ' android:screenOrientation="landscape"' + match.group(2) + manifest_text[match.end():]
+manifest.write_text(manifest_text, encoding="utf-8")
+
+# Dedicated landscape workspace: compact action rail, feature overview, and
+# a persistent launch dock. IDs are intentionally kept compatible with
+# MainMenuFragment so the existing actions remain functional.
+landscape_home = """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fragment_menu_main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:padding="7dp"
+    android:background="#080F1E">
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.28"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingEnd="7dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BLOCKCRAFT X"
+                    android:textColor="#71E7FF"
+                    android:textStyle="bold"
+                    android:textSize="12sp"
+                    android:letterSpacing="0.12"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="JAVA EDITION WORKSPACE"
+                    android:textColor="#8193B4"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.08"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="62dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="10dp"
+                android:background="@drawable/blockcraft_panel">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="打造你的 Java 方块世界"
+                    android:textColor="#FFFFFF"
+                    android:textSize="17sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="版本、模组、资源与存档，逐步汇入一个工作台。"
+                    android:textColor="#AAB9D3"
+                    android:textSize="10sp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="3dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:padding="7dp"
+                    android:background="@drawable/blockcraft_panel">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="模组生态"
+                        android:textColor="#70E7FF"
+                        android:textStyle="bold"
+                        android:textSize="11sp"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Forge · Fabric · NeoForge"
+                        android:textColor="#E4EBF8"
+                        android:textSize="9sp"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="按版本验证兼容性"
+                        android:textColor="#8193B4"
+                        android:textSize="8sp"/>
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="2dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:padding="7dp"
+                    android:background="@drawable/blockcraft_panel">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="资源中心"
+                        android:textColor="#B99AFF"
+                        android:textStyle="bold"
+                        android:textSize="11sp"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="材质 · 光影 · 存档"
+                        android:textColor="#E4EBF8"
+                        android:textSize="9sp"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="管理功能开发中"
+                        android:textColor="#8193B4"
+                        android:textSize="8sp"/>
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="3dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:padding="7dp"
+                    android:background="@drawable/blockcraft_panel">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="渲染路线"
+                        android:textColor="#79E7B4"
+                        android:textStyle="bold"
+                        android:textSize="11sp"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="OpenGL / Vulkan"
+                        android:textColor="#E4EBF8"
+                        android:textSize="9sp"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="性能实测优先"
+                        android:textColor="#8193B4"
+                        android:textSize="8sp"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:gravity="center_vertical"
+                android:text="常用工具"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:textSize="11sp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:orientation="horizontal">
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/install_jar_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="3dp"
+                    android:paddingHorizontal="4dp"
+                    android:textSize="10sp"
+                    android:drawableStart="@drawable/ic_menu_install_jar"
+                    android:text="安装模组"/>
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/open_files_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="3dp"
+                    android:paddingHorizontal="4dp"
+                    android:textSize="10sp"
+                    android:drawableStart="@drawable/ic_folder"
+                    android:text="游戏目录"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:orientation="horizontal">
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/custom_control_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="3dp"
+                    android:paddingHorizontal="4dp"
+                    android:textSize="10sp"
+                    android:drawableStart="@drawable/ic_menu_custom_controls"
+                    android:text="操控设置"/>
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/share_logs_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="3dp"
+                    android:paddingHorizontal="4dp"
+                    android:textSize="10sp"
+                    android:drawableStart="@android:drawable/ic_menu_share"
+                    android:text="运行日志"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:orientation="horizontal">
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/news_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="3dp"
+                    android:paddingHorizontal="4dp"
+                    android:textSize="10sp"
+                    android:drawableStart="@drawable/ic_menu_news"
+                    android:text="帮助资讯"/>
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/discord_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="3dp"
+                    android:paddingHorizontal="4dp"
+                    android:textSize="10sp"
+                    android:drawableStart="@drawable/ic_discord"
+                    android:text="社区"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.92"
+        android:layout_marginStart="3dp"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:padding="10dp"
+        android:background="@drawable/blockcraft_panel">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="启动面板"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="15sp"/>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="选择游戏版本与配置"
+            android:textColor="#91A5C6"
+            android:textSize="9sp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="9dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <com.kdt.mcgui.mcVersionSpinner
+                android:id="@+id/mc_version_spinner"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:drawableEnd="@drawable/spinner_arrow"
+                app:drawableEndPadding="@dimen/_1sdp"
+                app:drawableEndSize="@dimen/_12sdp"
+                app:drawableStartIntegerScaling="true"
+                app:drawableStartSize="@dimen/_30sdp"/>
+            <ImageButton
+                android:id="@+id/edit_profile_button"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="3dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:contentDescription="编辑游戏配置"
+                android:src="@drawable/ic_edit_profile"
+                android:scaleType="fitCenter"
+                android:padding="5dp"/>
+        </LinearLayout>
+
+        <com.kdt.mcgui.MineButton
+            android:id="@+id/play_button"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="启动 Minecraft"
+            android:textAllCaps="false"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:text="需要有效游戏版本与登录账户"
+            android:textColor="#8193B4"
+            android:textSize="8sp"/>
+    </LinearLayout>
+
+    <View
+        android:id="@+id/_background_display_view"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"/>
+</LinearLayout>
+"""
+
+(res / "layout-land/fragment_launcher.xml").write_text(landscape_home, encoding="utf-8")
+
+# Widescreen top bar with clear brand, account selector, and settings button.
+activity_landscape = """<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#080F1E">
+
+    <LinearLayout
+        android:id="@+id/top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_42sdp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="6dp"
+        android:background="#101A2D"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:layout_width="108dp"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:text="BLOCKCRAFT X"
+            android:textColor="#71E7FF"
+            android:textStyle="bold"
+            android:textSize="11sp"
+            android:letterSpacing="0.08"/>
+
+        <com.kdt.mcgui.mcAccountSpinner
+            android:id="@+id/account_spinner"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:dropDownWidth="wrap_content"
+            android:dropDownVerticalOffset="@dimen/_42sdp"/>
+
+        <ImageButton
+            android:id="@+id/setting_button"
+            android:layout_width="@dimen/_42sdp"
+            android:layout_height="@dimen/_42sdp"
+            android:background="?attr/selectableItemBackground"
+            android:src="@drawable/ic_menu_settings"
+            android:scaleType="fitCenter"
+            android:padding="7dp"
+            android:contentDescription="设置"/>
+    </LinearLayout>
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/container_fragment"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/top_bar"
+        app:layout_constraintBottom_toTopOf="@+id/progress_layout"/>
+
+    <com.kdt.mcgui.ProgressLayout
+        android:id="@+id/progress_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>
+"""
+(res / "layout-land/activity_pojav_launcher.xml").write_text(activity_landscape, encoding="utf-8")
+
+print("Applied BlockCraft X landscape launcher workspace and forced phone landscape orientation.")
+
 print("Applied BlockCraft X app labels, application IDs, and adaptive launcher icons.")
