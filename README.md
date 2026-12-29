@@ -1,29 +1,44 @@
 # BlockCraft X
 
-BlockCraft X is an Android launcher project targeting Minecraft: Java Edition.
+BlockCraft X is an Android platform for running Minecraft: Java Edition, built on the Amethyst-Android launcher/runtime foundation.
 
-## Project direction
+## Product goal
 
-The project uses [Amethyst-Android](https://github.com/AngelAuraMC/Amethyst-Android) as its initial technical base because it already provides an Android Java Edition launcher architecture and supports Forge and Fabric mod loading.
+- Run the real Minecraft: Java Edition client on Android.
+- Preserve compatibility with existing Java mod ecosystems (Forge, Fabric, and NeoForge where upstream and the relevant game version support them).
+- Manage game versions, Java runtimes, mods, resource packs, shaders, and saves from one Android app.
+- Prioritize performance on Adreno GPUs while retaining compatible renderer fallbacks. Vulkan paths such as Zink are to be benchmarked, not assumed to be universally faster or equivalent to native Minecraft Vulkan.
+- Target high visual quality without sacrificing mod compatibility or stability.
 
-The initial milestone is to establish a reproducible Android build in GitHub Actions. The first workflow builds the upstream Amethyst source as a baseline; it is **not yet a customized BlockCraft X APK**.
+## Current development state
 
-## Build the baseline APK
+The GitHub Actions build starts from the upstream Amethyst-Android `v3_openjdk` source and applies the first BlockCraft X product-identity patch during the build:
+- App display name: BlockCraft X.
+- Android application ID: `com.blockcraftx.launcher` (debug builds use the `.debug` suffix).
+- Scoped game-folder and control-folder provider authorities use the BlockCraft X application namespace.
+- Upstream Java namespace and launcher implementation are intentionally retained at this stage to avoid breaking internal component references.
 
-1. Open the **Actions** tab in this repository.
-2. Select **Build Android APK**.
-3. Select **Run workflow**.
-4. Wait for the workflow to finish, then download the `amethyst-android-base-debug` artifact from the run's Artifacts section.
+This is the first customized build step, not the finished product. The current work has not yet delivered a redesigned UI, new mod-loader implementation, or renderer changes.
 
-The build uses the upstream `v3_openjdk` branch and its recursive Git submodules. Build details and supported mod loaders are documented in the upstream repository.
+## Roadmap
 
-## Planned development
+1. Establish reproducible builds and a distinct BlockCraft X application identity. **In progress.**
+2. Bring the upstream source into a maintainable project structure and preserve all required upstream/third-party license notices.
+3. Build unified in-app management for versions, Java runtimes, mod loaders, mods, resource packs, shaders, and saves.
+4. Validate Forge/Fabric/NeoForge installation and launch across supported Minecraft versions.
+5. Benchmark OpenGL and Vulkan-backed rendering paths on target Adreno devices; fix native-library alignment and compatibility issues based on reports.
+6. Optimize performance, frame pacing, memory use, thermals, controls, and visual quality on real devices.
 
-- Rebrand the launcher as BlockCraft X while retaining required upstream notices.
-- Improve unified management of game versions, Forge/Fabric mods, resource packs, shaders, and saves.
-- Benchmark rendering paths on target Adreno devices; retain a compatible fallback instead of forcing Vulkan.
-- Keep Minecraft game assets user-supplied through a lawful account/download flow. They are not bundled in this repository or APK.
+## Build
+
+Open the **Actions** tab, run **Build Android APK**, and download the `blockcraft-x-debug` artifact when available.
+
+The workflow downloads upstream Amethyst source and applies the BlockCraft X branding patch before building. The APK is a debug/test build.
+
+## Game assets and accounts
+
+Minecraft game files and account credentials are not bundled in this repository or APK. Users must obtain game assets through a lawful, supported account/download flow.
 
 ## Licensing
 
-The upstream Amethyst project is licensed under LGPL-3.0. This repository must preserve applicable license texts, notices, and source-availability obligations for redistributed or modified components. Third-party dependencies may have separate licenses.
+Amethyst-Android is licensed under LGPL-3.0. This project must preserve applicable license texts, notices, and source-availability obligations for redistributed or modified components. Third-party dependencies may have separate licenses.
