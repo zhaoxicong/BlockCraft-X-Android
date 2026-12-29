@@ -39,6 +39,10 @@ jobs:
           cp .blockcraftx-config/scripts/apply_blockcraft_branding.py scripts/
           cp .blockcraftx-config/scripts/check_elf_alignment.py scripts/
 
+      - name: Validate BlockCraft X build scripts
+        run: |
+          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
