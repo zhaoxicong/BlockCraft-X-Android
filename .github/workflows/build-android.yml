@@ -48,13 +48,26 @@ jobs:
 
       - name: Install Android SDK and NDK packages
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-36" "ndk;27.3.13750724"
+          sdkmanager --install "platform-tools" "platforms;android-36-ext1" "ndk;27.3.13750724" "cmake;3.22.1"
 
       - name: Build debug APK
         run: |
-          # The upstream branch currently declares compileSdk 37, which is not
-          # available in the hosted SDK repository. Use the published stable API 36.
-          sed -i 's/compileSdk = 37/compileSdk = 36/' app_pojavlauncher/build.gradle
+          # androidnsbypass requires Android API 36.1 (extension level 1).
+          # Match that requirement rather than downgrading the app to API 36.0.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app_pojavlauncher/build.gradle")
+          s = p.read_text()
+          old = "    compileSdk = 37"
+          new = """    compileSdk {
+                  version = release(36) {
+                      minorApiLevel = 1
+                  }
+              }"""
+          if old not in s:
+              raise SystemExit("Expected compileSdk declaration not found")
+          p.write_text(s.replace(old, new, 1))
+          PY
           chmod +x gradlew
           ./gradlew --no-daemon :app_pojavlauncher:assembleDebug
 
