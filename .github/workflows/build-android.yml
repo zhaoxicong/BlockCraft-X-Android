@@ -11,6 +11,9 @@ jobs:
     name: Build Amethyst Android base
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Check out Amethyst source
@@ -27,12 +30,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure preinstalled Android SDK
+        run: |
+          test -x "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
+          echo "$ANDROID_HOME/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses
 
       - name: Install Android SDK and NDK packages
         run: |
-          yes | sdkmanager --licenses
           sdkmanager --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.3.13750724"
 
       - name: Build debug APK
