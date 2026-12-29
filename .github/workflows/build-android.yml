@@ -16,6 +16,13 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
+      - name: Check out BlockCraft X build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: zhaoxicong/BlockCraft-X-Android
+          ref: main
+          path: .blockcraftx-config
+
       - name: Check out Amethyst source
         uses: actions/checkout@v4
         with:
@@ -23,6 +30,12 @@ jobs:
           ref: v3_openjdk
           submodules: recursive
           fetch-depth: 0
+
+      - name: Install BlockCraft X build scripts into source workspace
+        run: |
+          mkdir -p scripts
+          cp .blockcraftx-config/scripts/apply_blockcraft_branding.py scripts/
+          cp .blockcraftx-config/scripts/check_elf_alignment.py scripts/
 
       - name: Set up JDK
         uses: actions/setup-java@v4
