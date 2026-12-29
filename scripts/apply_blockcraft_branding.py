@@ -266,7 +266,7 @@ landscape = portrait.replace('android:paddingStart="18dp"', 'android:paddingStar
 manifest = root / "AndroidManifest.xml"
 manifest_text = manifest.read_text(encoding="utf-8")
 for activity_name in (".TestStorageActivity", ".LauncherActivity"):
-    pattern = re.compile(r'(<activity\b(?=[^>]*android:name="' + re.escape(activity_name) + r'")[^>]*)(>)', re.DOTALL)
+    pattern = re.compile(r'(<activity\b(?=[^>]*android:name="' + re.escape(activity_name) + r'")[^>]*?)(/?>)', re.DOTALL)
     match = pattern.search(manifest_text)
     if not match:
         raise SystemExit(f"Could not find activity declaration for {activity_name}")
