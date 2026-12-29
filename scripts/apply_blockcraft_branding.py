@@ -887,6 +887,7 @@ for xml_file in (
     res / "drawable/blockcraft_panel.xml",
     res / "drawable/blockcraft_icon_foreground.xml",
     res / "values/blockcraft_icon_colors.xml",
+    res / "values/styles.xml",
     res / "mipmap-anydpi-v26/ic_launcher.xml",
     res / "mipmap-anydpi-v26/ic_launcher_round.xml",
     res / "layout/fragment_launcher.xml",
@@ -899,7 +900,7 @@ for xml_file in (
 
 for layout_file in (res / "layout-land/fragment_launcher.xml", res / "layout-land/activity_pojav_launcher.xml"):
     layout_text = layout_file.read_text(encoding="utf-8")
-    for required_id in ("mc_version_spinner", "play_button", "edit_profile_button"):
+    for required_id in ("news_button", "discord_button", "custom_control_button", "install_jar_button", "share_logs_button", "open_files_button", "mc_version_spinner", "play_button", "edit_profile_button"):
         if required_id not in layout_text and layout_file.name == "fragment_launcher.xml":
             raise SystemExit(f"Landscape launcher lost required view ID: {required_id}")
 
