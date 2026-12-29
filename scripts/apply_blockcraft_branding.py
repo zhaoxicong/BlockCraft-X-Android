@@ -753,6 +753,40 @@ for layout_file in (
         data = palette_pattern.sub(lambda match: glass_palette[match.group(0)], data)
         layout_file.write_text(data, encoding="utf-8")
 
+# Reusable translucent button surface for launcher shortcuts.
+(res / "drawable/blockcraft_menu_button.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#5586AFC4">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="135" android:startColor="#F7FFFFFF" android:endColor="#DDEBF2"/>
+            <corners android:radius="18dp"/>
+            <stroke android:width="1dp" android:color="#EFFFFFFF"/>
+        </shape>
+    </item>
+</ripple>
+""", encoding="utf-8")
+
+# Give the existing shortcut widgets a glass surface while preserving their
+# class names, IDs, click listeners, and accessibility behavior.
+styles_file = res / "values/styles.xml"
+if not styles_file.is_file():
+    raise SystemExit(f"Expected styles resource missing: {styles_file}")
+styles = styles_file.read_text(encoding="utf-8")
+style_anchor = '<style name="LauncherMenuButton" parent="Widget.AppCompat.Button">'
+if style_anchor not in styles:
+    raise SystemExit("Could not locate LauncherMenuButton style anchor")
+if "blockcraft_menu_button" not in styles:
+    styles = styles.replace(
+        style_anchor,
+        style_anchor + """
+        <item name="android:background">@drawable/blockcraft_menu_button</item>
+        <item name="android:textColor">#42576A</item>
+        <item name="android:textAllCaps">false</item>""",
+        1
+    )
+styles_file.write_text(styles, encoding="utf-8")
+
 # Soft glass-like surface. This is a lightweight drawable, not a live blur,
 # so it remains usable on older Android devices and low-memory phones.
 (res / "drawable/blockcraft_panel.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
@@ -816,6 +850,7 @@ settings_java.write_text(java, encoding="utf-8")
 
 # Validate every generated XML and critical resources before Gradle starts.
 for xml_file in (
+    res / "drawable/blockcraft_menu_button.xml",
     res / "drawable/blockcraft_panel.xml",
     res / "drawable/blockcraft_icon_foreground.xml",
     res / "values/blockcraft_icon_colors.xml",
