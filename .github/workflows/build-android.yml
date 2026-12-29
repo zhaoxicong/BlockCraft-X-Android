@@ -16,13 +16,6 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
-      - name: Check out BlockCraft X build scripts
-        uses: actions/checkout@v4
-        with:
-          repository: zhaoxicong/BlockCraft-X-Android
-          ref: main
-          path: .blockcraftx-config
-
       - name: Check out Amethyst source
         uses: actions/checkout@v4
         with:
@@ -30,6 +23,15 @@ jobs:
           ref: v3_openjdk
           submodules: recursive
           fetch-depth: 0
+
+      # Check out our scripts AFTER the upstream root checkout. Otherwise,
+      # actions/checkout cleans the root workspace and removes this directory.
+      - name: Check out BlockCraft X build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: zhaoxicong/BlockCraft-X-Android
+          ref: main
+          path: .blockcraftx-config
 
       - name: Install BlockCraft X build scripts into source workspace
         run: |
