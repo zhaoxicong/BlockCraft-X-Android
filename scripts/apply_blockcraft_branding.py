@@ -707,3 +707,126 @@ for generated_layout in (
 
 print("Validated BlockCraft X manifest and generated launcher layout XML.")
 print("Applied BlockCraft X app labels, application IDs, and adaptive launcher icons.")
+
+
+# ---------------------------------------------------------------------------
+# BlockCraft X Liquid Glass visual system (launcher + every preference screen)
+# ---------------------------------------------------------------------------
+# The source engine remains intact; this layer replaces the inherited neon
+# palette with a warm, translucent glass aesthetic and styles the shared
+# preference host so all settings categories inherit the new visual language.
+glass_palette = {
+    "#080F1E": "#F2F5F8",
+    "#0B1020": "#F2F5F8",
+    "#101A2D": "#FFFFFF",
+    "#172541": "#EAF0F6",
+    "#080F1E": "#F2F5F8",
+    "#71E7FF": "#648DAB",
+    "#70E8FF": "#648DAB",
+    "#70E7FF": "#648DAB",
+    "#79E7B4": "#78A99A",
+    "#B99AFF": "#9B8DB8",
+    "#FFFFFF": "#263747",
+    "#E4EBF8": "#42576A",
+    "#E7EDFA": "#42576A",
+    "#AAB9D3": "#718397",
+    "#AAB8D2": "#718397",
+    "#91A5C6": "#718397",
+    "#8193B4": "#8293A3",
+    "#29466E": "#FFFFFF",
+    "#1237C8": "#DDEAF2",
+    "#16D9F5": "#D7E8F0",
+    "#1765F5": "#AFC8D8",
+    "#7138E8": "#C9BFE0",
+    "#70F4FF": "#F4FBFF",
+    "#087DEB": "#B7D5E2",
+    "#9A5BFF": "#D7C9E8",
+    "#24C8FF": "#F4FBFF",
+    "#071A55": "#DDE8F0",
+}
+for layout_file in (res / "layout").glob("*.xml"):
+    if layout_file.name in ("fragment_launcher.xml",):
+        continue
+    # Keep existing engine dialogs functionally unchanged; only shared settings
+    # host and launcher surfaces are recolored below.
+for layout_file in (
+    res / "layout/fragment_launcher.xml",
+    res / "layout-land/fragment_launcher.xml",
+    res / "layout-land/activity_pojav_launcher.xml",
+):
+    if layout_file.is_file():
+        data = layout_file.read_text(encoding="utf-8")
+        for old, new in glass_palette.items():
+            data = data.replace(old, new)
+        layout_file.write_text(data, encoding="utf-8")
+
+# A translucent, bright glass surface with a fine white rim.
+(res / "drawable/blockcraft_panel.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#DDEAF1"/>
+            <corners android:radius="22dp"/>
+        </shape>
+    </item>
+    <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#BFFFFFFF"/>
+            <stroke android:width="1dp" android:color="#F7FFFFFF"/>
+            <corners android:radius="21dp"/>
+        </shape>
+    </item>
+</layer-list>
+""", encoding="utf-8")
+
+# Replace the cube mark with a softer glass-like prism; retain adaptive icon IDs.
+(res / "drawable/blockcraft_icon_foreground.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F7FFFFFF" android:pathData="M54,9 L91,30 L91,76 L54,98 L17,76 L17,30 Z"/>
+    <path android:fillColor="#D9EAF2" android:pathData="M54,17 L83,34 L54,51 L25,34 Z"/>
+    <path android:fillColor="#A9C9D8" android:pathData="M25,34 L54,51 L54,86 L25,69 Z"/>
+    <path android:fillColor="#C8BCE0" android:pathData="M83,34 L54,51 L54,86 L83,69 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M54,23 L73,34 L54,45 L35,34 Z"/>
+    <path android:fillColor="#DDF3F5" android:pathData="M35,39 L49,47 L49,65 L35,57 Z"/>
+    <path android:fillColor="#E8DDF4" android:pathData="M73,39 L59,47 L59,65 L73,57 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M49,47 L59,47 L59,78 L49,78 Z"/>
+    <path android:fillColor="#80FFFFFF" android:pathData="M21,31 L27,27 L52,42 L52,48 Z"/>
+</vector>
+""", encoding="utf-8")
+(res / "values/blockcraft_icon_colors.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="blockcraft_icon_background">#E8F0F5</color></resources>
+""", encoding="utf-8")
+
+# The settings screens share LauncherPreferenceFragment. Give that common host
+# the same calm glass backdrop, spacing, and soft dividers without changing
+# preference keys, defaults, listeners, or storage behavior.
+settings_java = root / "java/net/kdt/pojavlaunch/prefs/screens/LauncherPreferenceFragment.java"
+if settings_java.is_file():
+    java = settings_java.read_text(encoding="utf-8")
+    java = java.replace(
+        "view.setBackgroundColor(getResources().getColor(R.color.background_app));",
+        """view.setBackgroundColor(android.graphics.Color.rgb(242, 246, 249));
+        view.setPadding(12, 8, 12, 12);
+        view.setClipToPadding(false);
+        if (view instanceof androidx.recyclerview.widget.RecyclerView) {
+            androidx.recyclerview.widget.RecyclerView list =
+                    (androidx.recyclerview.widget.RecyclerView) view;
+            list.setClipToPadding(false);
+            list.setPadding(8, 8, 8, 20);
+            list.setBackgroundColor(android.graphics.Color.rgb(242, 246, 249));
+            list.setVerticalScrollBarEnabled(false);
+        }"""
+    )
+    settings_java.write_text(java, encoding="utf-8")
+
+# Ensure the glass palette and common settings host are present before Gradle.
+if not (res / "drawable/blockcraft_panel.xml").is_file():
+    raise SystemExit("Liquid Glass panel drawable was not generated")
+if settings_java.is_file():
+    settings_text = settings_java.read_text(encoding="utf-8")
+    if "setClipToPadding(false)" not in settings_text:
+        raise SystemExit("Liquid Glass settings host patch did not apply")
+
+print("Applied BlockCraft X Liquid Glass palette, surfaces, icon, and shared settings styling.")
