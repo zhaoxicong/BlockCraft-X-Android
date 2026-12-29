@@ -87,6 +87,20 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon :app_pojavlauncher:assembleDebug
 
+      - name: Audit native ELF 16 KB alignment
+        if: always()
+        run: |
+          python3 scripts/check_elf_alignment.py
+
+      - name: Upload ELF alignment report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-elf-16kb-alignment-report
+          path: elf-16kb-alignment-report.txt
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
