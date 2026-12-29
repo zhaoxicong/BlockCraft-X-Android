@@ -580,7 +580,7 @@ landscape_home = """<?xml version="1.0" encoding="utf-8"?>
                 app:drawableEndPadding="@dimen/_1sdp"
                 app:drawableEndSize="@dimen/_12sdp"
                 app:drawableStartIntegerScaling="true"
-                app:drawableStartSize="@dimen/_30sdp"/>
+                app:drawableStartSize="@dimen/_36sdp"/>
             <ImageButton
                 android:id="@+id/edit_profile_button"
                 android:layout_width="38dp"
