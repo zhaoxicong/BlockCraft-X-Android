@@ -772,6 +772,21 @@ styles_file = res / "values/styles.xml"
 if not styles_file.is_file():
     raise SystemExit(f"Expected styles resource missing: {styles_file}")
 styles = styles_file.read_text(encoding="utf-8")
+# Match Android system bars to the light glass canvas; avoid black top/bottom bands.
+app_theme_anchor = '<style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">'
+if app_theme_anchor not in styles:
+    raise SystemExit("Could not locate AppTheme style anchor")
+if "android:windowLightStatusBar" not in styles:
+    styles = styles.replace(
+        app_theme_anchor,
+        app_theme_anchor + """
+        <item name="android:statusBarColor">#F2F5F8</item>
+        <item name="android:navigationBarColor">#F2F5F8</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>""",
+        1
+    )
 style_anchor = '<style name="LauncherMenuButton" parent="Widget.AppCompat.Button">'
 if style_anchor not in styles:
     raise SystemExit("Could not locate LauncherMenuButton style anchor")
