@@ -710,20 +710,18 @@ print("Applied BlockCraft X app labels, application IDs, and adaptive launcher i
 
 
 # ---------------------------------------------------------------------------
-# BlockCraft X Liquid Glass visual system (launcher + every preference screen)
 # ---------------------------------------------------------------------------
-# The source engine remains intact; this layer replaces the inherited neon
-# palette with a warm, translucent glass aesthetic and styles the shared
-# preference host so all settings categories inherit the new visual language.
+# BlockCraft X Liquid Glass visual system
+# ---------------------------------------------------------------------------
+# Apply colors in a single regex pass. Sequential str.replace() is unsafe here:
+# a replacement such as #101A2D -> #FFFFFF could be recolored again later.
 glass_palette = {
     "#080F1E": "#F2F5F8",
     "#0B1020": "#F2F5F8",
-    "#101A2D": "#FFFFFF",
+    "#101A2D": "#E7EEF3",
     "#172541": "#EAF0F6",
-    "#080F1E": "#F2F5F8",
     "#71E7FF": "#648DAB",
     "#70E8FF": "#648DAB",
-    "#70E7FF": "#648DAB",
     "#79E7B4": "#78A99A",
     "#B99AFF": "#9B8DB8",
     "#FFFFFF": "#263747",
@@ -744,11 +742,7 @@ glass_palette = {
     "#24C8FF": "#F4FBFF",
     "#071A55": "#DDE8F0",
 }
-for layout_file in (res / "layout").glob("*.xml"):
-    if layout_file.name in ("fragment_launcher.xml",):
-        continue
-    # Keep existing engine dialogs functionally unchanged; only shared settings
-    # host and launcher surfaces are recolored below.
+palette_pattern = re.compile("|".join(re.escape(k) for k in sorted(glass_palette, key=len, reverse=True)))
 for layout_file in (
     res / "layout/fragment_launcher.xml",
     res / "layout-land/fragment_launcher.xml",
@@ -756,16 +750,16 @@ for layout_file in (
 ):
     if layout_file.is_file():
         data = layout_file.read_text(encoding="utf-8")
-        for old, new in glass_palette.items():
-            data = data.replace(old, new)
+        data = palette_pattern.sub(lambda match: glass_palette[match.group(0)], data)
         layout_file.write_text(data, encoding="utf-8")
 
-# A translucent, bright glass surface with a fine white rim.
+# Soft glass-like surface. This is a lightweight drawable, not a live blur,
+# so it remains usable on older Android devices and low-memory phones.
 (res / "drawable/blockcraft_panel.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#DDEAF1"/>
+            <gradient android:angle="135" android:startColor="#F4FFFFFF" android:centerColor="#EAF4F8" android:endColor="#DDEAF1"/>
             <corners android:radius="22dp"/>
         </shape>
     </item>
@@ -779,7 +773,7 @@ for layout_file in (
 </layer-list>
 """, encoding="utf-8")
 
-# Replace the cube mark with a softer glass-like prism; retain adaptive icon IDs.
+# Glass prism launcher icon, with stable adaptive-icon resource names.
 (res / "drawable/blockcraft_icon_foreground.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
@@ -799,34 +793,50 @@ for layout_file in (
 <resources><color name="blockcraft_icon_background">#E8F0F5</color></resources>
 """, encoding="utf-8")
 
-# The settings screens share LauncherPreferenceFragment. Give that common host
-# the same calm glass backdrop, spacing, and soft dividers without changing
-# preference keys, defaults, listeners, or storage behavior.
+# Restyle the shared preference screen root without touching preference keys,
+# listeners, defaults, or persisted values. Fail loudly if upstream changes.
 settings_java = root / "java/net/kdt/pojavlaunch/prefs/screens/LauncherPreferenceFragment.java"
-if settings_java.is_file():
-    java = settings_java.read_text(encoding="utf-8")
-    java = java.replace(
-        "view.setBackgroundColor(getResources().getColor(R.color.background_app));",
-        """view.setBackgroundColor(android.graphics.Color.rgb(242, 246, 249));
+if not settings_java.is_file():
+    raise SystemExit(f"Expected settings host was not found: {settings_java}")
+java = settings_java.read_text(encoding="utf-8")
+old_view_style = "view.setBackgroundColor(getResources().getColor(R.color.background_app));"
+if old_view_style in java:
+    java = java.replace(old_view_style, """view.setBackgroundColor(android.graphics.Color.rgb(242, 246, 249));
         view.setPadding(12, 8, 12, 12);
-        view.setClipToPadding(false);
-        if (view instanceof androidx.recyclerview.widget.RecyclerView) {
-            androidx.recyclerview.widget.RecyclerView list =
-                    (androidx.recyclerview.widget.RecyclerView) view;
-            list.setClipToPadding(false);
-            list.setPadding(8, 8, 8, 20);
-            list.setBackgroundColor(android.graphics.Color.rgb(242, 246, 249));
-            list.setVerticalScrollBarEnabled(false);
-        }"""
+        view.setClipToPadding(false);""", 1)
+elif "Liquid Glass settings root" not in java:
+    raise SystemExit("Could not locate settings root styling anchor")
+if "Liquid Glass settings root" not in java:
+    java = java.replace(
+        "public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {",
+        "public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {\n        // Liquid Glass settings root: calm background and inset spacing.",
+        1
     )
-    settings_java.write_text(java, encoding="utf-8")
+settings_java.write_text(java, encoding="utf-8")
 
-# Ensure the glass palette and common settings host are present before Gradle.
-if not (res / "drawable/blockcraft_panel.xml").is_file():
-    raise SystemExit("Liquid Glass panel drawable was not generated")
-if settings_java.is_file():
-    settings_text = settings_java.read_text(encoding="utf-8")
-    if "setClipToPadding(false)" not in settings_text:
-        raise SystemExit("Liquid Glass settings host patch did not apply")
+# Validate every generated XML and critical resources before Gradle starts.
+for xml_file in (
+    res / "drawable/blockcraft_panel.xml",
+    res / "drawable/blockcraft_icon_foreground.xml",
+    res / "values/blockcraft_icon_colors.xml",
+    res / "mipmap-anydpi-v26/ic_launcher.xml",
+    res / "mipmap-anydpi-v26/ic_launcher_round.xml",
+    res / "layout/fragment_launcher.xml",
+    res / "layout-land/fragment_launcher.xml",
+    res / "layout-land/activity_pojav_launcher.xml",
+):
+    if not xml_file.is_file():
+        raise SystemExit(f"Required BlockCraft X resource missing: {xml_file}")
+    ET.parse(xml_file)
 
-print("Applied BlockCraft X Liquid Glass palette, surfaces, icon, and shared settings styling.")
+for layout_file in (res / "layout-land/fragment_launcher.xml", res / "layout-land/activity_pojav_launcher.xml"):
+    layout_text = layout_file.read_text(encoding="utf-8")
+    for required_id in ("mc_version_spinner", "play_button", "edit_profile_button"):
+        if required_id not in layout_text and layout_file.name == "fragment_launcher.xml":
+            raise SystemExit(f"Landscape launcher lost required view ID: {required_id}")
+
+settings_text = settings_java.read_text(encoding="utf-8")
+if "Liquid Glass settings root" not in settings_text:
+    raise SystemExit("Liquid Glass settings root patch did not apply")
+
+print("Applied and validated BlockCraft X Liquid Glass resources and shared settings root.")
