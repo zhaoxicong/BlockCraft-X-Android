@@ -50,6 +50,22 @@ jobs:
         run: |
           sdkmanager --install "platform-tools" "platforms;android-36.1" "ndk;27.3.13750724" "cmake;3.22.1"
 
+      # Match the upstream Amethyst CI: package the Java 8 runtime assets
+      # used by older Minecraft versions.
+      - name: Download JRE 8 runtime
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+
+      - name: Generate language list
+        run: |
+          ./scripts/languagelist_updater.sh
+
       - name: Build debug APK
         run: |
           # androidnsbypass requires Android API 36.1 (extension level 1).
