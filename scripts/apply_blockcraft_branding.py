@@ -32,12 +32,12 @@ gradle.write_text(g, encoding="utf-8")
 for file in (root / "res").glob("values*/strings.xml"):
     data = file.read_text(encoding="utf-8")
     data = re.sub(
-        r'(<string\\s+name="app_name"[^>]*>)Amethyst(?: \\(Debug\\))?(</string>)',
-        r'\\1BlockCraft X\\2', data
+        r'(<string\s+name="app_name"[^>]*>)Amethyst(?: \(Debug\))?(</string>)',
+        r'\1BlockCraft X\2', data
     )
     data = re.sub(
-        r'(<string\\s+name="app_short_name"[^>]*>)Amethyst(?: \\(Debug\\))?(</string>)',
-        r'\\1BlockCraft X\\2', data
+        r'(<string\s+name="app_short_name"[^>]*>)Amethyst(?: \(Debug\))?(</string>)',
+        r'\1BlockCraft X\2', data
     )
     file.write_text(data, encoding="utf-8")
 
