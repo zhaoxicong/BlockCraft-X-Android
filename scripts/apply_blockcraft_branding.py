@@ -772,21 +772,110 @@ styles_file = res / "values/styles.xml"
 if not styles_file.is_file():
     raise SystemExit(f"Expected styles resource missing: {styles_file}")
 styles = styles_file.read_text(encoding="utf-8")
-# Match Android system bars to the light glass canvas; avoid black top/bottom bands.
-app_theme_anchor = '<style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">'
-if app_theme_anchor not in styles:
-    raise SystemExit("Could not locate AppTheme style anchor")
-if "android:windowLightStatusBar" not in styles:
-    styles = styles.replace(
-        app_theme_anchor,
-        app_theme_anchor + """
-        <item name="android:statusBarColor">#F2F5F8</item>
-        <item name="android:navigationBarColor">#F2F5F8</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowActionModeOverlay">true</item>""",
-        1
+# Apply a shared light palette to upstream resources. The account selector and
+# status/navigation bars read these colors directly, not from launcher layouts.
+colors_file = res / "values/colors.xml"
+if not colors_file.is_file():
+    raise SystemExit(f"Expected shared colors resource missing: {colors_file}")
+colors_text = colors_file.read_text(encoding="utf-8")
+glass_colors = {
+    "minebutton_color": "#7B9BB0",
+    "background_app": "#F2F5F8",
+    "background_overlay": "#E1EAF0",
+    "background_status_bar": "#F2F5F8",
+    "background_bottom_bar": "#E7EEF3",
+    "primary_text": "#34495E",
+    "secondary_text": "#64798C",
+}
+for color_name, color_value in glass_colors.items():
+    color_pattern = re.compile(
+        r'(<color\s+name="' + re.escape(color_name) + r'"[^>]*>).*?(</color>)',
+        re.DOTALL
     )
+    colors_text, replaced = color_pattern.subn(
+        lambda match, value=color_value: match.group(1) + value + match.group(2),
+        colors_text,
+        count=1
+    )
+    if replaced != 1:
+        raise SystemExit(f"Could not update shared color resource: {color_name}")
+colors_file.write_text(colors_text, encoding="utf-8")
+ET.parse(colors_file)
+
+# Both normal and landscape resource qualifiers define AppTheme. The previous
+# patch only changed values/styles.xml, leaving landscape on the dark theme.
+theme_values = {
+    "android:statusBarColor": "@color/background_status_bar",
+    "android:navigationBarColor": "@color/background_app",
+    "android:windowLightStatusBar": "true",
+    "android:windowLightNavigationBar": "true",
+    "android:windowActionModeOverlay": "true",
+    "android:windowBackground": "@color/background_app",
+    "android:textColorPrimary": "@color/primary_text",
+    "android:textColorSecondary": "@color/secondary_text",
+    "android:textColorHint": "@color/secondary_text",
+    "colorAccent": "@color/minebutton_color",
+    "colorControlNormal": "@color/secondary_text",
+    "preferenceTheme": "@style/BlockCraftPreferenceTheme",
+}
+for theme_path in (res / "values/styles.xml", res / "values-land/styles.xml"):
+    if not theme_path.is_file():
+        raise SystemExit(f"Expected app theme resource missing: {theme_path}")
+    theme_text = theme_path.read_text(encoding="utf-8")
+    theme_pattern = re.compile(
+        r'<style\s+name="AppTheme"(?P<attrs>[^>]*)>(?P<body>.*?)</style>',
+        re.DOTALL
+    )
+    match = theme_pattern.search(theme_text)
+    if not match:
+        raise SystemExit(f"Could not locate AppTheme in {theme_path}")
+    attrs = match.group("attrs")
+    attrs, parent_count = re.subn(
+        r'\s+parent="[^"]+"',
+        ' parent="@style/Theme.AppCompat.Light.NoActionBar"',
+        attrs,
+        count=1
+    )
+    if parent_count != 1:
+        raise SystemExit(f"Could not switch AppTheme to the light parent in {theme_path}")
+    body = match.group("body")
+    for item_name, item_value in theme_values.items():
+        item_pattern = re.compile(
+            r'(<item\s+name="' + re.escape(item_name) + r'"\s*>).*?(</item>)',
+            re.DOTALL
+        )
+        if item_pattern.search(body):
+            body = item_pattern.sub(
+                lambda item_match, value=item_value:
+                    item_match.group(1) + value + item_match.group(2),
+                body,
+                count=1
+            )
+        else:
+            body = body.rstrip() + (
+                f'\n        <item name="{item_name}">{item_value}</item>\n    '
+            )
+    patched_theme = f'<style name="AppTheme"{attrs}>{body}</style>'
+    theme_text = theme_text[:match.start()] + patched_theme + theme_text[match.end():]
+    theme_path.write_text(theme_text, encoding="utf-8")
+
+# Preferences use their own Material overlay; give it the same readable text
+# and accent colors rather than relying on the old dark-theme defaults.
+styles_file = res / "values/styles.xml"
+styles = styles_file.read_text(encoding="utf-8")
+if '<style name="BlockCraftPreferenceTheme"' not in styles:
+    preference_theme = """
+    <style name="BlockCraftPreferenceTheme" parent="@style/PreferenceThemeOverlay.v14.Material">
+        <item name="android:textColorPrimary">@color/primary_text</item>
+        <item name="android:textColorSecondary">@color/secondary_text</item>
+        <item name="colorAccent">@color/minebutton_color</item>
+    </style>
+"""
+    if "</resources>" not in styles:
+        raise SystemExit("Could not find resources closing tag in values/styles.xml")
+    styles = styles.replace("</resources>", preference_theme + "</resources>", 1)
+
+# Match the light glass canvas and give launcher shortcuts a readable label.
 style_anchor = '<style name="LauncherMenuButton" parent="Widget.AppCompat.Button">'
 if style_anchor not in styles:
     raise SystemExit("Could not locate LauncherMenuButton style anchor")
@@ -902,6 +991,8 @@ for xml_file in (
     res / "drawable/blockcraft_icon_foreground.xml",
     res / "values/blockcraft_icon_colors.xml",
     res / "values/styles.xml",
+    res / "values-land/styles.xml",
+    res / "values/colors.xml",
     res / "mipmap-anydpi-v26/ic_launcher.xml",
     res / "mipmap-anydpi-v26/ic_launcher_round.xml",
     res / "layout/fragment_launcher.xml",
@@ -922,4 +1013,32 @@ settings_text = settings_java.read_text(encoding="utf-8")
 if "Liquid Glass settings root" not in settings_text:
     raise SystemExit("Liquid Glass settings root patch did not apply")
 
-print("Applied and validated BlockCraft X Liquid Glass resources and shared settings root.")
+expected_theme_items = {
+    "android:statusBarColor": "@color/background_status_bar",
+    "android:navigationBarColor": "@color/background_app",
+    "android:windowLightStatusBar": "true",
+    "android:windowLightNavigationBar": "true",
+    "android:textColorPrimary": "@color/primary_text",
+    "android:textColorSecondary": "@color/secondary_text",
+    "preferenceTheme": "@style/BlockCraftPreferenceTheme",
+}
+for theme_path in (res / "values/styles.xml", res / "values-land/styles.xml"):
+    theme_root = ET.parse(theme_path).getroot()
+    app_theme = next((node for node in theme_root.findall("style")
+                      if node.get("name") == "AppTheme"), None)
+    if app_theme is None or app_theme.get("parent") != "@style/Theme.AppCompat.Light.NoActionBar":
+        raise SystemExit(f"AppTheme is not using the light theme in {theme_path}")
+    actual_items = {node.get("name"): (node.text or "").strip()
+                    for node in app_theme.findall("item")}
+    for item_name, item_value in expected_theme_items.items():
+        if actual_items.get(item_name) != item_value:
+            raise SystemExit(f"AppTheme item {item_name} is incorrect in {theme_path}")
+
+color_root = ET.parse(res / "values/colors.xml").getroot()
+actual_colors = {node.get("name"): (node.text or "").strip()
+                 for node in color_root.findall("color")}
+for color_name, color_value in glass_colors.items():
+    if actual_colors.get(color_name) != color_value:
+        raise SystemExit(f"Liquid Glass color {color_name} was not applied")
+
+print("Applied and validated BlockCraft X Liquid Glass resources, light themes, system bars, and settings text colors.")
