@@ -843,7 +843,40 @@ elif "Liquid Glass settings root" not in java:
 if "Liquid Glass settings root" not in java:
     java = java.replace(
         "public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {",
-        "public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {\n        // Liquid Glass settings root: calm background and inset spacing.",
+        """public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        // Liquid Glass settings root: calm background and inset spacing.
+        view.setBackgroundColor(android.graphics.Color.rgb(242, 246, 249));
+        if (view instanceof androidx.recyclerview.widget.RecyclerView) {
+            androidx.recyclerview.widget.RecyclerView list =
+                    (androidx.recyclerview.widget.RecyclerView) view;
+            list.setClipToPadding(false);
+            list.setPadding(12, 10, 12, 24);
+            list.setVerticalScrollBarEnabled(false);
+            list.addItemDecoration(new androidx.recyclerview.widget.RecyclerView.ItemDecoration() {
+                private final android.graphics.Paint glassPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                private final android.graphics.RectF glassRect = new android.graphics.RectF();
+                @Override
+                public void onDraw(android.graphics.Canvas canvas,
+                                   androidx.recyclerview.widget.RecyclerView parent,
+                                   androidx.recyclerview.widget.RecyclerView.State state) {
+                    super.onDraw(canvas, parent, state);
+                    glassPaint.setColor(android.graphics.Color.argb(224, 255, 255, 255));
+                    glassPaint.setStyle(android.graphics.Paint.Style.FILL);
+                    for (int i = 0; i < parent.getChildCount(); i++) {
+                        android.view.View child = parent.getChildAt(i);
+                        glassRect.set(child.getLeft() + 2, child.getTop() + 3,
+                                child.getRight() - 2, child.getBottom() - 3);
+                        canvas.drawRoundRect(glassRect, 16f, 16f, glassPaint);
+                        glassPaint.setStyle(android.graphics.Paint.Style.STROKE);
+                        glassPaint.setStrokeWidth(1f);
+                        glassPaint.setColor(android.graphics.Color.argb(150, 255, 255, 255));
+                        canvas.drawRoundRect(glassRect, 16f, 16f, glassPaint);
+                        glassPaint.setStyle(android.graphics.Paint.Style.FILL);
+                        glassPaint.setColor(android.graphics.Color.argb(224, 255, 255, 255));
+                    }
+                }
+            });
+        }""",
         1
     )
 settings_java.write_text(java, encoding="utf-8")
