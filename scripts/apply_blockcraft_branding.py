@@ -851,7 +851,7 @@ old_view_style = "view.setBackgroundColor(getResources().getColor(R.color.backgr
 if old_view_style in java:
     java = java.replace(old_view_style, """view.setBackgroundColor(android.graphics.Color.rgb(242, 246, 249));
         view.setPadding(12, 8, 12, 12);
-        view.setClipToPadding(false);""", 1)
+        // View has no clip-to-padding API; clipping is configured on the RecyclerView below.""", 1)
 elif "Liquid Glass settings root" not in java:
     raise SystemExit("Could not locate settings root styling anchor")
 if "Liquid Glass settings root" not in java:
