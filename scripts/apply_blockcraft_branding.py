@@ -2,6 +2,7 @@
 """Apply BlockCraft X product identity to the checked-out Amethyst source."""
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 
 root = Path("app_pojavlauncher/src/main")
 gradle = Path("app_pojavlauncher/build.gradle")
@@ -274,6 +275,15 @@ for activity_name in (".TestStorageActivity", ".LauncherActivity"):
     if "android:screenOrientation=" not in opening_tag:
         manifest_text = manifest_text[:match.start()] + opening_tag + ' android:screenOrientation="landscape"' + match.group(2) + manifest_text[match.end():]
 manifest.write_text(manifest_text, encoding="utf-8")
+
+# Fail early if the manifest patch produced malformed XML or missed an activity.
+manifest_root = ET.parse(manifest).getroot()
+android_ns = "{http://schemas.android.com/apk/res/android}"
+for activity_name in (".TestStorageActivity", ".LauncherActivity"):
+    activity = next((node for node in manifest_root.iter("activity")
+                     if node.get(android_ns + "name") == activity_name), None)
+    if activity is None or activity.get(android_ns + "screenOrientation") != "landscape":
+        raise SystemExit(f"Landscape manifest validation failed for {activity_name}")
 
 # Dedicated landscape workspace: compact action rail, feature overview, and
 # a persistent launch dock. IDs are intentionally kept compatible with
@@ -687,4 +697,13 @@ activity_landscape = """<?xml version="1.0" encoding="utf-8"?>
 
 print("Applied BlockCraft X landscape launcher workspace and forced phone landscape orientation.")
 
+# Parse every generated layout before Gradle starts, so XML errors are caught here.
+for generated_layout in (
+    res / "layout/fragment_launcher.xml",
+    res / "layout-land/fragment_launcher.xml",
+    res / "layout-land/activity_pojav_launcher.xml",
+):
+    ET.parse(generated_layout)
+
+print("Validated BlockCraft X manifest and generated launcher layout XML.")
 print("Applied BlockCraft X app labels, application IDs, and adaptive launcher icons.")
