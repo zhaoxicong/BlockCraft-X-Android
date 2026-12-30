@@ -86,12 +86,19 @@ add_strings("values/strings.xml", {
     "bcx_engine_renderer_summary_default": "%1$s - upstream default",
     "bcx_engine_renderer_default": "Follow upstream default (%1$s)",
     "bcx_engine_renderer_item": "%1$s - %2$s",
+    "bcx_engine_renderer_missing": "Not bundled in this build: %1$s.",
+    "bcx_engine_renderer_gl_hint": "Mods that lean on modern GL features (Create-family rendering, Flywheel) are better served by Kopper Zink, which reports GL 4.6 through Mesa.",
     "bcx_engine_renderer_applied": "Renderer saved. Re-enter the game to use it.",
     "bcx_engine_renderer_failed": "Could not save the renderer on this instance.",
     "bcx_engine_backend_translation": "GL translated to Vulkan",
     "bcx_engine_backend_vulkan": "Vulkan",
     "bcx_engine_backend_threaded": "threaded GLES",
     "bcx_engine_backend_gl4es": "GL4ES",
+    "bcx_engine_turnip_title": "Bundled Turnip driver",
+    "bcx_engine_turnip_summary": "Adreno only: off loads the bundled Turnip Vulkan driver, on uses the system one",
+    "bcx_engine_angle_title": "Force ANGLE",
+    "bcx_engine_angle_summary_on": "On for this instance - applied from the next launch",
+    "bcx_engine_angle_summary_off": "Off for this instance - tap to force ANGLE",
     "bcx_engine_vsync_title": "V-Sync",
     "bcx_engine_vsync_summary": "Lock the frame rate to the screen refresh; off removes the cap",
     "bcx_engine_bigcore_title": "Big-core affinity",
@@ -110,12 +117,19 @@ add_strings("values-zh-rCN/strings.xml", {
     "bcx_engine_renderer_summary_default": "%1$s · 跟随上游默认",
     "bcx_engine_renderer_default": "跟随上游默认（%1$s）",
     "bcx_engine_renderer_item": "%1$s · %2$s",
+    "bcx_engine_renderer_missing": "本构建未内置：%1$s。",
+    "bcx_engine_renderer_gl_hint": "依赖较新 GL 特性的模组（机械动力系列渲染、Flywheel）优先试 Kopper Zink，Mesa 会给它报 GL 4.6。",
     "bcx_engine_renderer_applied": "渲染器已保存，重新进入游戏后生效。",
     "bcx_engine_renderer_failed": "无法写入当前实例的渲染器。",
     "bcx_engine_backend_translation": "GL 转译到 Vulkan",
     "bcx_engine_backend_vulkan": "Vulkan",
     "bcx_engine_backend_threaded": "线程化 GLES",
     "bcx_engine_backend_gl4es": "GL4ES",
+    "bcx_engine_turnip_title": "内置 Turnip 驱动",
+    "bcx_engine_turnip_summary": "仅 Adreno：关闭时加载内置 Turnip Vulkan 驱动，开启时改用系统驱动",
+    "bcx_engine_angle_title": "强制 ANGLE",
+    "bcx_engine_angle_summary_on": "当前实例已开启 · 下次启动生效",
+    "bcx_engine_angle_summary_off": "当前实例未开启 · 点按可强制 ANGLE",
     "bcx_engine_vsync_title": "垂直同步",
     "bcx_engine_vsync_summary": "帧率跟随屏幕刷新；关闭即解除上限",
     "bcx_engine_bigcore_title": "大核绑定",
@@ -165,6 +179,16 @@ if "bcx_engine_category" not in pref_src:
             android:key="bcx_engine_renderer"
             android:title="@string/bcx_engine_renderer_title"
             android:icon="@drawable/ic_setting_engine"/>
+        <SwitchPreference
+            android:key="zinkPreferSystemDriver"
+            android:title="@string/bcx_engine_turnip_title"
+            android:summary="@string/bcx_engine_turnip_summary"
+            android:defaultValue="false"
+            android:icon="@drawable/bcx_ic_layers"/>
+        <Preference
+            android:key="bcx_engine_angle"
+            android:title="@string/bcx_engine_angle_title"
+            android:icon="@drawable/bcx_ic_tune"/>
         <SwitchPreference
             android:key="force_vsync"
             android:title="@string/bcx_engine_vsync_title"
@@ -297,6 +321,49 @@ public final class BlockCraftRenderer {
         }
         return context.getString(label);
     }
+
+    /** True when the current instance asks upstream to force ANGLE. */
+    public static boolean isAngleForced(Context context) {
+        try {
+            LauncherProfiles.load();
+            return LauncherProfiles.getCurrentProfile().useANGLE;
+        } catch (RuntimeException error) {
+            Log.w(TAG, "Could not read the ANGLE flag of the current instance", error);
+            return false;
+        }
+    }
+
+    /** Writes the per-instance ANGLE flag; upstream reads it on the next launch. */
+    public static boolean setAngleForced(Context context, boolean forced) {
+        try {
+            LauncherProfiles.load();
+            MinecraftProfile profile = LauncherProfiles.getCurrentProfile();
+            profile.useANGLE = forced;
+            LauncherProfiles.write();
+            return true;
+        } catch (RuntimeException error) {
+            Log.e(TAG, "Could not write the ANGLE flag of the current instance", error);
+            return false;
+        }
+    }
+
+    /**
+     * Display names of the renderers listed by upstream but not shipped in this
+     * APK. The compatible list is built from the native libraries found on the
+     * device, so this is exactly "what is in the arrays but missing here".
+     */
+    public static String unavailableNames(Context context) {
+        List<String> compatible = compatibleIds(context);
+        String[] ids = context.getResources().getStringArray(R.array.renderer_values);
+        String[] names = context.getResources().getStringArray(R.array.renderer);
+        StringBuilder missing = new StringBuilder();
+        for (int i = 0; i < ids.length && i < names.length; i++) {
+            if (compatible.contains(ids[i])) continue;
+            if (missing.length() > 0) missing.append(", ");
+            missing.append(names[i]);
+        }
+        return missing.toString();
+    }
 }
 '''
 renderer_path = ROOT / "blockcraft/BlockCraftRenderer.java"
@@ -398,6 +465,10 @@ if "BlockCraftRenderer" not in screen_src:
             editor.putBoolean("alternate_surface", LauncherPreferences.PREF_USE_ALTERNATE_SURFACE);
             changed = true;
         }
+        if (!prefs.contains("zinkPreferSystemDriver")) {
+            editor.putBoolean("zinkPreferSystemDriver", LauncherPreferences.PREF_ZINK_PREFER_SYSTEM_DRIVER);
+            changed = true;
+        }
         if (changed) editor.apply();
     }
 
@@ -409,6 +480,20 @@ if "BlockCraftRenderer" not in screen_src:
                 return true;
             });
         }
+        Preference angle = findPreference("bcx_engine_angle");
+        if (angle != null) {
+            angle.setOnPreferenceClickListener(clicked -> {
+                Context context = requireContext();
+                boolean forced = !BlockCraftRenderer.isAngleForced(context);
+                boolean saved = BlockCraftRenderer.setAngleForced(context, forced);
+                Toast.makeText(context,
+                        saved ? R.string.bcx_engine_renderer_applied
+                                : R.string.bcx_engine_renderer_failed,
+                        Toast.LENGTH_LONG).show();
+                refreshAngle();
+                return true;
+            });
+        }
         Preference resolution = findPreference("resolutionRatio");
         if (resolution instanceof CustomSeekBarPreference) {
             CustomSeekBarPreference seekBar = (CustomSeekBarPreference) resolution;
@@ -416,6 +501,16 @@ if "BlockCraftRenderer" not in screen_src:
             seekBar.setSuffix("%");
         }
         refreshRenderer();
+        refreshAngle();
+    }
+
+    /** The ANGLE flag lives on the instance too, so it follows the renderer row. */
+    private void refreshAngle() {
+        Preference angle = findPreference("bcx_engine_angle");
+        if (angle == null) return;
+        angle.setSummary(BlockCraftRenderer.isAngleForced(requireContext())
+                ? R.string.bcx_engine_angle_summary_on
+                : R.string.bcx_engine_angle_summary_off);
     }
 
     /**
@@ -443,6 +538,18 @@ if "BlockCraftRenderer" not in screen_src:
     }
 
     /**
+     * Explains what this build does not ship and which renderer to try for
+     * mods that want modern GL: the compatible list only contains renderers
+     * whose native library is present, so two entries deserve an explanation.
+     */
+    private String rendererDialogMessage(Context context) {
+        String hint = getString(R.string.bcx_engine_renderer_gl_hint);
+        String missing = BlockCraftRenderer.unavailableNames(context);
+        if (missing.isEmpty()) return hint;
+        return getString(R.string.bcx_engine_renderer_missing, missing) + "\\n\\n" + hint;
+    }
+
+    /**
      * Lists only the renderers this device can actually run, plus one entry
      * that drops the instance value and follows the upstream default.
      */
@@ -463,6 +570,7 @@ if "BlockCraftRenderer" not in screen_src:
         }
         new AlertDialog.Builder(context)
                 .setTitle(R.string.bcx_engine_renderer_title)
+                .setMessage(rendererDialogMessage(context))
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     String chosen = which == 0 ? null : ids.get(which - 1);
                     boolean saved = BlockCraftRenderer.setCurrent(context, chosen);
