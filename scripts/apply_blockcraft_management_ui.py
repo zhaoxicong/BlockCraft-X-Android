@@ -109,7 +109,7 @@ mod_versions = """<?xml version="1.0" encoding="utf-8"?>
  <ExpandableListView android:id="@+id/mod_dl_expandable_version_list"
   android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
   android:layout_marginTop="8dp" android:padding="6dp" android:background="@drawable/bcx_surface"
-  android:scrollbarThumbVertical="#8FBFC8"/>
+  android:scrollbarThumbVertical="@color/bcx_scrollbar_thumb"/>
  <LinearLayout android:id="@+id/mod_dl_retry_layout" android:layout_width="match_parent"
   android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
   android:padding="10dp" android:layout_marginTop="8dp" android:background="@drawable/bcx_surface"
@@ -125,5 +125,10 @@ mod_versions = """<?xml version="1.0" encoding="utf-8"?>
   android:layout_height="3dp" android:layout_marginTop="6dp" android:indeterminate="true"/>
 </LinearLayout>"""
 put("layout-land/fragment_mod_version_list.xml", mod_versions)
+
+put("values/bcx_colors.xml", """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <color name="bcx_scrollbar_thumb">#8FBFC8</color>
+</resources>""")
 
 print("Applied landscape Liquid Glass file, mod search and mod loader version layouts.")
