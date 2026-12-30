@@ -146,7 +146,7 @@ home = """<?xml version="1.0" encoding="utf-8"?>
       android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
       android:background="@android:color/transparent" android:drawableEnd="@drawable/spinner_arrow"
       app:drawableEndSize="@dimen/_12sdp" app:drawableStartIntegerScaling="true"
-      app:drawableStartSize="@dimen/_32sdp" app:drawableEndPadding="@dimen/_1sdp"/>
+      app:drawableStartSize="@dimen/_36sdp" app:drawableEndPadding="@dimen/_1sdp"/>
      <ImageButton android:id="@+id/edit_profile_button" android:layout_width="40dp"
       android:layout_height="40dp" android:background="@drawable/bcx_surface"
       android:src="@drawable/ic_edit_profile" android:contentDescription="编辑游戏配置" android:padding="8dp"/>
