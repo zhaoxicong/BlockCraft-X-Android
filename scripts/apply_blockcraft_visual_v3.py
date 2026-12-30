@@ -262,37 +262,40 @@ def info_row(text):
 
 def home(portrait=False):
     pad = "16dp" if portrait else "18dp"
-    hero_title = "19sp" if portrait else "21sp"
+    hero_title = "19sp" if portrait else "20sp"
+    # The brand lives inside the hero panel: the activity already owns a top
+    # account bar, so a separate fragment header would stack two toolbars on a
+    # 360dp-tall landscape screen. The feature chips moved down into the
+    # "运行环境" card so the first action row also fits above the fold.
     hero = """     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-      android:orientation="vertical" android:padding="20dp" android:elevation="3dp"
+      android:orientation="vertical" android:padding="18dp" android:elevation="3dp"
       android:background="@drawable/bcx_hero">
-      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-       android:text="MINECRAFT JAVA EDITION" android:textColor="#3E8F9B" android:textSize="9sp"
-       android:textStyle="bold" android:letterSpacing="0.14"/>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+       android:orientation="horizontal" android:gravity="center_vertical">
+       <TextView android:layout_width="34dp" android:layout_height="34dp"
+        android:background="@drawable/bcx_logo" android:gravity="center" android:text="B"
+        android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold"/>
+       <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+         android:text="BlockCraft X" android:textColor="#17293A" android:textSize="15sp"
+         android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+         android:text="MINECRAFT JAVA EDITION" android:textColor="#8A9BA8" android:textSize="8sp"
+         android:letterSpacing="0.14"/>
+       </LinearLayout>
+       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:background="@drawable/bcx_chip" android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp" android:text="BETA 0.1" android:textColor="#367F8B"
+        android:textSize="9sp" android:textStyle="bold" android:letterSpacing="0.06"/>
+      </LinearLayout>
       <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-       android:layout_marginTop="9dp" android:text="在手机上运行真正的 Java 版"
+       android:layout_marginTop="12dp" android:text="在手机上运行真正的 Java 版"
        android:textColor="#17293A" android:textSize="%s" android:textStyle="bold"
        android:lineSpacingExtra="2dp"/>
       <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-       android:layout_marginTop="7dp" android:text="选择游戏配置，管理 Forge / Fabric 模组，然后开始游戏。"
+       android:layout_marginTop="6dp" android:text="选择游戏配置，管理 Forge / Fabric 模组，然后开始游戏。"
        android:textColor="#68808F" android:textSize="11sp" android:lineSpacingExtra="3dp"/>
-      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-       android:layout_marginTop="13dp" android:orientation="horizontal">
-       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:background="@drawable/bcx_chip" android:paddingHorizontal="10dp"
-        android:paddingVertical="4dp" android:text="真实 Java 版" android:textColor="#367F8B"
-        android:textSize="9sp" android:textStyle="bold"/>
-       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginStart="6dp" android:background="@drawable/bcx_chip"
-        android:paddingHorizontal="10dp" android:paddingVertical="4dp"
-        android:text="Forge · Fabric" android:textColor="#367F8B" android:textSize="9sp"
-        android:textStyle="bold"/>
-       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginStart="6dp" android:background="@drawable/bcx_chip"
-        android:paddingHorizontal="10dp" android:paddingVertical="4dp"
-        android:text="性能优先" android:textColor="#367F8B" android:textSize="9sp"
-        android:textStyle="bold"/>
-      </LinearLayout>
      </LinearLayout>""" % hero_title
 
     def tile_row(left, right, margin_top):
@@ -308,26 +311,42 @@ def home(portrait=False):
         )
 
     grid = "\n".join([
-        section("快速开始", "18dp"),
+        section("快速开始", "16dp"),
         tile_row(("install_jar_button", "bcx_ic_mods", "安装模组 / 整合包"),
                  ("open_files_button", "bcx_ic_files", "游戏文件"), None),
         tile_row(("custom_control_button", "bcx_ic_controls", "按键与触控"),
-                 ("share_logs_button", "bcx_ic_logs", "导出运行日志"), "10dp"),
+                 ("share_logs_button", "bcx_ic_logs", "导出运行日志"), "9dp"),
         tile_row(("news_button", "bcx_ic_news", "项目资讯"),
-                 ("discord_button", "bcx_ic_community", "社区"), "10dp"),
+                 ("discord_button", "bcx_ic_community", "社区"), "9dp"),
     ])
 
     about = "\n".join([
-        section("运行环境", "18dp"),
+        section("运行环境", "16dp"),
         """     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
       android:orientation="vertical" android:padding="16dp"
       android:background="@drawable/bcx_card_static">
       <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-       android:text="BlockCraft X 使用 Java 运行环境与 LWJGL 启动原生 Minecraft Java Edition，
-模组通过 Forge / Fabric 加载，与桌面版模组文件通用。"
+       android:text="BlockCraft X 使用 Java 运行环境与 LWJGL 启动原生 Minecraft Java Edition，模组通过 Forge / Fabric 加载，与桌面版模组文件通用。"
        android:textColor="#52697A" android:textSize="11sp" android:lineSpacingExtra="4dp"/>
 %s
 %s
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+       android:layout_marginTop="12dp" android:orientation="horizontal">
+       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:background="@drawable/bcx_chip" android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp" android:text="真实 Java 版" android:textColor="#367F8B"
+        android:textSize="9sp" android:textStyle="bold"/>
+       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="6dp" android:background="@drawable/bcx_chip"
+        android:paddingHorizontal="10dp" android:paddingVertical="4dp"
+        android:text="Forge · Fabric" android:textColor="#367F8B" android:textSize="9sp"
+        android:textStyle="bold"/>
+       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="6dp" android:background="@drawable/bcx_chip"
+        android:paddingHorizontal="10dp" android:paddingVertical="4dp"
+        android:text="性能优先" android:textColor="#367F8B" android:textSize="9sp"
+        android:textStyle="bold"/>
+      </LinearLayout>
      </LinearLayout>""" % (
             info_row("· 首次使用需要先在设置中选择 Java 运行环境。"),
             info_row("· 渲染以 OpenGL 为主，Vulkan 方向通过 Zink 等转译层实验性支持，"
@@ -339,51 +358,45 @@ def home(portrait=False):
       android:layout_marginTop="14dp" android:text="BlockCraft X 0.1 Beta · 基于 Amethyst-Android / PojavLauncher 技术栈"
       android:textColor="#93A3B0" android:textSize="9sp"/>"""
 
-    spinner_row = """    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
-     android:orientation="horizontal" android:gravity="center_vertical"
-     android:paddingStart="6dp" android:paddingEnd="4dp" android:background="@drawable/bcx_input">
-     <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner"
-      android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-      android:background="@android:color/transparent" android:drawableEnd="@drawable/bcx_ic_chevron_gray"
-      app:drawableEndSize="14dp" app:drawableStartIntegerScaling="true"
-      app:drawableStartSize="30dp" app:drawableEndPadding="2dp"/>
-     <ImageButton android:id="@+id/edit_profile_button" android:layout_width="38dp"
-      android:layout_height="38dp" android:background="@drawable/bcx_icon_tile"
-      android:src="@drawable/bcx_ic_edit" android:padding="9dp"
-      android:contentDescription="编辑游戏配置"/>
-    </LinearLayout>"""
+    def spinner_row(weighted):
+        outer_width = ('android:layout_width="0dp" android:layout_weight="1"'
+                       if weighted else 'android:layout_width="match_parent"')
+        return """   <LinearLayout %s android:layout_height="48dp"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingStart="6dp" android:paddingEnd="4dp" android:background="@drawable/bcx_input">
+    <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner"
+     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+     android:background="@android:color/transparent" android:drawableEnd="@drawable/bcx_ic_chevron_gray"
+     app:drawableEndSize="14dp" app:drawableStartIntegerScaling="true"
+     app:drawableStartSize="30dp" app:drawableEndPadding="2dp"/>
+    <ImageButton android:id="@+id/edit_profile_button" android:layout_width="40dp"
+     android:layout_height="40dp" android:background="@drawable/bcx_icon_tile"
+     android:src="@drawable/bcx_ic_edit" android:tint="#3E8F9B" android:padding="10dp"
+     android:contentDescription="编辑游戏配置"/>
+   </LinearLayout>""" % outer_width
 
     if portrait:
         dock = """  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
    android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginBottom="14dp"
    android:orientation="vertical" android:padding="12dp" android:elevation="8dp"
    android:background="@drawable/bcx_dock">
-   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:layout_marginStart="4dp" android:layout_marginBottom="6dp" android:text="当前游戏配置"
-    android:textColor="#7E909E" android:textSize="9sp" android:letterSpacing="0.06"/>
 %s
    <Button android:id="@+id/play_button"
-    android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="10dp"
+    android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp"
     android:background="@drawable/bcx_play" android:text="启动游戏" android:textAllCaps="false"
     android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-  </LinearLayout>""" % spinner_row
+  </LinearLayout>""" % spinner_row(False)
     else:
         dock = """  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
    android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginBottom="12dp"
    android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp"
    android:elevation="8dp" android:background="@drawable/bcx_dock">
-   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-    android:layout_weight="1" android:orientation="vertical">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-     android:layout_marginStart="4dp" android:layout_marginBottom="4dp" android:text="当前游戏配置"
-     android:textColor="#7E909E" android:textSize="9sp" android:letterSpacing="0.06"/>
 %s
-   </LinearLayout>
    <Button android:id="@+id/play_button"
-    android:layout_width="172dp" android:layout_height="54dp" android:layout_marginStart="10dp"
+    android:layout_width="176dp" android:layout_height="52dp" android:layout_marginStart="10dp"
     android:background="@drawable/bcx_play" android:text="启动游戏" android:textAllCaps="false"
     android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-  </LinearLayout>""" % spinner_row
+  </LinearLayout>""" % spinner_row(True)
 
     return """<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -392,33 +405,12 @@ def home(portrait=False):
  android:layout_width="match_parent" android:layout_height="match_parent"
  android:orientation="vertical" android:background="@drawable/bcx_bg">
 
-  <LinearLayout android:layout_width="match_parent" android:layout_height="58dp"
-   android:orientation="horizontal" android:gravity="center_vertical"
-   android:paddingStart="%(pad)s" android:paddingEnd="%(pad)s">
-   <TextView android:layout_width="40dp" android:layout_height="40dp"
-    android:background="@drawable/bcx_logo" android:gravity="center" android:text="B"
-    android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"/>
-   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-    android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-     android:text="BlockCraft X" android:textColor="#17293A" android:textSize="16sp"
-     android:textStyle="bold"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-     android:layout_marginTop="1dp" android:text="MINECRAFT JAVA EDITION"
-     android:textColor="#8A9BA8" android:textSize="8sp" android:letterSpacing="0.14"/>
-   </LinearLayout>
-   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:background="@drawable/bcx_chip" android:paddingHorizontal="11dp"
-    android:paddingVertical="5dp" android:text="BETA 0.1" android:textColor="#367F8B"
-    android:textSize="9sp" android:textStyle="bold" android:letterSpacing="0.08"/>
-  </LinearLayout>
-
   <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
    android:layout_weight="1" android:fillViewport="false" android:clipToPadding="false"
-   android:scrollbarStyle="outsideOverlay" android:scrollbars="vertical">
+   android:scrollbarStyle="outsideOverlay">
    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:paddingStart="%(pad)s" android:paddingEnd="%(pad)s"
-    android:paddingBottom="16dp">
+    android:paddingTop="8dp" android:paddingBottom="16dp">
 %(hero)s
 
 %(grid)s
