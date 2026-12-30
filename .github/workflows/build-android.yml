@@ -49,11 +49,12 @@ jobs:
           cp .blockcraftx-config/scripts/apply_blockcraft_visual_v3.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_performance_profile.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_engine_settings.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_renderer_presets.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_preflight_check.py scripts/
 
       - name: Validate BlockCraft X build scripts
         run: |
-          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_16kb_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_launcher_redesign.py scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py scripts/apply_blockcraft_visual_v3.py scripts/apply_blockcraft_performance_profile.py scripts/apply_blockcraft_engine_settings.py scripts/apply_blockcraft_preflight_check.py
+          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_16kb_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_launcher_redesign.py scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py scripts/apply_blockcraft_visual_v3.py scripts/apply_blockcraft_performance_profile.py scripts/apply_blockcraft_engine_settings.py scripts/apply_blockcraft_renderer_presets.py scripts/apply_blockcraft_preflight_check.py
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -139,6 +140,10 @@ jobs:
       - name: Apply BlockCraft X engine settings
         run: |
           python3 scripts/apply_blockcraft_engine_settings.py
+
+      - name: Apply BlockCraft X renderer presets
+        run: |
+          python3 scripts/apply_blockcraft_renderer_presets.py
 
       - name: Apply BlockCraft X pre-flight checks
         run: |
