@@ -89,6 +89,10 @@ jobs:
         run: |
           python3 scripts/apply_blockcraft_branding.py
 
+      - name: Apply BlockCraft X UI v2
+        run: |
+          python3 scripts/apply_blockcraft_ui_v2.py
+
       - name: Build debug APK
         run: |
           # androidnsbypass requires Android API 36.1 (extension level 1).
