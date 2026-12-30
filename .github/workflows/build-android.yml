@@ -43,7 +43,7 @@ jobs:
 
       - name: Validate BlockCraft X build scripts
         run: |
-          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py
+          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py
 
       - name: Set up JDK
         uses: actions/setup-java@v4
