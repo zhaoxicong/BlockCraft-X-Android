@@ -91,6 +91,21 @@ replace(MODPACKS / "models/ModDetail.java",
 """,
         "mod detail tostring")
 
+replace(MODPACKS / "models/ModDetail.java",
+        """        // Add the mc version to the version model
+        for (int i=0; i<versionNames.length; i++){
+            if (!versionNames[i].contains(mcVersionNames[i]))
+                versionNames[i] += " - " + mcVersionNames[i];
+        }
+""",
+        """        // Add the mc version to the version model
+        for (int i=0; i<versionNames.length; i++){
+            if (mcVersionNames[i] != null && !versionNames[i].contains(mcVersionNames[i]))
+                versionNames[i] += " - " + mcVersionNames[i];
+        }
+""",
+        "mod detail null mc version")
+
 # ---------------------------------------------------------- modrinth api ----
 replace(MODPACKS / "api/ModrinthApi.java",
         """        String[] hashes = new String[response.size()];
@@ -506,6 +521,12 @@ replace(MODPACKS / "ModItemAdapter.java",
             for(int i = 0; i < names.length; i++) {
                 if(versionMatches(detail, i)) matching.add(i);
             }
+            if(matching.isEmpty() && mVersionFilterLoader != null && !mVersionFilterLoader.isEmpty()) {
+                // Nothing for this loader: keep the game version, drop the loader.
+                for(int i = 0; i < names.length; i++) {
+                    if(mcVersionMatches(detail, i)) matching.add(i);
+                }
+            }
             if(matching.isEmpty()) {
                 mVersionIndexMap = null;
                 mVersionAdapter.setObjects(Arrays.asList(names));
@@ -521,12 +542,15 @@ replace(MODPACKS / "ModItemAdapter.java",
             mVersionAdapter.setObjects(Arrays.asList(filteredNames));
         }
 
+        private boolean mcVersionMatches(ModDetail detail, int index) {
+            if(mVersionFilterMcVersion == null || mVersionFilterMcVersion.isEmpty()) return true;
+            String mcVersion = detail.mcVersionNames != null && index < detail.mcVersionNames.length
+                    ? detail.mcVersionNames[index] : null;
+            return mcVersion != null && mcVersion.equals(mVersionFilterMcVersion);
+        }
+
         private boolean versionMatches(ModDetail detail, int index) {
-            if(mVersionFilterMcVersion != null && !mVersionFilterMcVersion.isEmpty()) {
-                String mcVersion = detail.mcVersionNames != null && index < detail.mcVersionNames.length
-                        ? detail.mcVersionNames[index] : null;
-                if(mcVersion == null || !mcVersion.equals(mVersionFilterMcVersion)) return false;
-            }
+            if(!mcVersionMatches(detail, index)) return false;
             if(mVersionFilterLoader != null && !mVersionFilterLoader.isEmpty()) {
                 String loaders = detail.versionLoaders != null && index < detail.versionLoaders.length
                         ? detail.versionLoaders[index] : null;
