@@ -210,5 +210,4 @@ profile = """<?xml version="1.0" encoding="utf-8"?>
  </LinearLayout>
 </LinearLayout>"""
 put("layout-land/fragment_profile_editor.xml", profile)
-put("layout/fragment_profile_editor.xml", profile)
 print("Applied BlockCraft X UI v2 layouts and validated generated XML.")
