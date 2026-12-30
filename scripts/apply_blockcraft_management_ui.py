@@ -52,20 +52,23 @@ mod_search = """<?xml version="1.0" encoding="utf-8"?>
  android:layout_width="match_parent" android:layout_height="match_parent"
  android:padding="12dp" android:background="#F2F5F8">
  <LinearLayout android:id="@+id/search_mod_overlay" android:layout_width="match_parent"
-  android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
+  android:layout_height="wrap_content" android:orientation="vertical"
   android:padding="9dp" android:background="@drawable/bcx_surface"
   app:layout_constraintTop_toTopOf="parent">
-  <EditText android:id="@+id/search_mod_edittext" android:layout_width="0dp"
-   android:layout_height="44dp" android:layout_weight="1" android:singleLine="true"
-   android:hint="@string/hint_search_modpack" android:inputType="textPersonName"
-   android:paddingHorizontal="12dp" android:background="@drawable/bcx_input"
-   android:textColor="#253447" android:textColorHint="#8999A8"/>
-  <ImageButton android:id="@+id/search_mod_filter" android:layout_width="44dp"
-   android:layout_height="44dp" android:layout_marginStart="8dp"
-   android:background="@drawable/bcx_surface" android:src="@drawable/ic_filter"
-   android:contentDescription="筛选" android:padding="9dp"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:orientation="horizontal" android:gravity="center_vertical">
+   <EditText android:id="@+id/search_mod_edittext" android:layout_width="0dp"
+    android:layout_height="44dp" android:layout_weight="1" android:singleLine="true"
+    android:hint="@string/hint_search_modpack" android:inputType="textPersonName"
+    android:paddingHorizontal="12dp" android:background="@drawable/bcx_input"
+    android:textColor="#253447" android:textColorHint="#8999A8"/>
+   <ImageButton android:id="@+id/search_mod_filter" android:layout_width="44dp"
+    android:layout_height="44dp" android:layout_marginStart="8dp"
+    android:background="@drawable/bcx_surface" android:src="@drawable/ic_filter"
+    android:contentDescription="筛选" android:padding="9dp"/>
+  </LinearLayout>
   <ProgressBar android:id="@+id/search_mod_progressbar"
-   style="?android:attr/progressBarStyleHorizontal" android:layout_width="0dp"
+   style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
    android:layout_height="3dp" android:visibility="gone"/>
  </LinearLayout>
  <androidx.recyclerview.widget.RecyclerView android:id="@+id/search_mod_list"
