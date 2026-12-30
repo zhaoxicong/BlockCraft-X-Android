@@ -40,7 +40,8 @@ jobs:
           cp .blockcraftx-config/scripts/check_elf_alignment.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_ui_v2.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_liquid_glass.py scripts/
-          cp .blockcraftx-config/scripts/apply_blockcraft_management_ui.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_shared_storage.py scripts/
 
       - name: Validate BlockCraft X build scripts
         run: |
@@ -103,6 +104,10 @@ jobs:
       - name: Apply BlockCraft X management layouts
         run: |
           python3 scripts/apply_blockcraft_management_ui.py
+
+      - name: Configure shared BlockCraft X game storage
+        run: |
+          python3 scripts/apply_blockcraft_shared_storage.py
 
       - name: Build debug APK
         run: |
