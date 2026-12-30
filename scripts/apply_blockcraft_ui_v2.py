@@ -153,7 +153,7 @@ def make_home_scrollable(source):
     # indentation and placement can vary as this generated XML evolves, so
     # remove them structurally rather than relying on exact whitespace anchors.
     source, removed = re.subn(
-        r'<View\\b(?=[^>]*android:layout_height="0dp")(?=[^>]*android:layout_weight="1")[^>]*/>',
+        r'<View\b(?=[^>]*android:layout_height="0dp")(?=[^>]*android:layout_weight="1")[^>]*/>',
         '',
         source,
     )
