@@ -48,6 +48,23 @@ def add_strings(relative, entries):
     ET.parse(path)
 
 
+def upsert_string(relative, name, value):
+    """Replace the string when it already exists, otherwise append it."""
+    path = RES / relative
+    src = path.read_text(encoding="utf-8")
+    pattern = r'(<string\s+name="%s"[^>]*>)[^<]*(</string>)' % name
+    if re.search(pattern, src):
+        src = re.sub(pattern, lambda m: m.group(1) + value + m.group(2), src, count=1)
+    else:
+        src = src.replace(
+            "</resources>",
+            '    <string name="%s">%s</string>\n</resources>' % (name, value),
+            1,
+        )
+    path.write_text(src, encoding="utf-8")
+    ET.parse(path)
+
+
 # ----------------------------------------------------------------- icons ----
 PROFILE_ICONS = {
     "bcx_ic_gauge": "M20.38,8.57l-1.23,1.85a8,8 0 0,1 -0.22,7.58H5.07A8,8 0 0,1 15.58,6.85l1.85,-1.23A10,10 0 0,0 3.35,19a2,2 0 0,0 1.72,1h13.85a2,2 0 0,0 1.74,-1 10,10 0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0 0,0 2.83,0l5.66,-8.49 -8.49,5.66a2,2 0 0,0 0,2.83z",
@@ -147,6 +164,11 @@ put("xml/pref_performance.xml", """<?xml version="1.0" encoding="utf-8"?>
             android:summary="@string/bcx_perf_performance_summary"
             android:icon="@drawable/bcx_ic_gauge"/>
         <Preference
+            android:key="bcx_profile_extreme"
+            android:title="@string/bcx_perf_extreme_title"
+            android:summary="@string/bcx_perf_extreme_summary"
+            android:icon="@drawable/bcx_ic_gauge"/>
+        <Preference
             android:key="bcx_profile_revert"
             android:title="@string/bcx_perf_revert_title"
             android:summary="@string/bcx_perf_revert_summary"
@@ -169,11 +191,10 @@ add_strings("values/strings.xml", {
     "bcx_perf_category": "Profiles",
     "bcx_perf_device_title": "This device",
     "bcx_perf_safe_title": "Conservative",
-    "bcx_perf_safe_summary": "65% resolution - 1 GB RAM - compatibility first",
     "bcx_perf_balanced_title": "Balanced",
-    "bcx_perf_balanced_summary": "85% resolution - 2 GB RAM - sustained performance on",
     "bcx_perf_performance_title": "Performance",
-    "bcx_perf_performance_summary": "100% resolution - 3 GB RAM - for 8 GB devices",
+    "bcx_perf_extreme_title": "High memory",
+    "bcx_perf_extreme_summary": "100% resolution - 4 GB RAM - 16 GB devices",
     "bcx_perf_revert_title": "Restore original settings",
     "bcx_perf_revert_summary": "Bring back the values from before the profile",
     "bcx_perf_note_title": "What a profile changes",
@@ -190,15 +211,14 @@ add_strings("values/strings.xml", {
 })
 add_strings("values-zh-rCN/strings.xml", {
     "bcx_perf_title": "性能档案",
-    "bcx_perf_summary": "按设备匹配内存与分辨率，可随时还原",
+    "bcx_perf_summary": "按设备内存分档匹配内存与分辨率，可随时还原",
     "bcx_perf_category": "性能档位",
     "bcx_perf_device_title": "这台设备",
     "bcx_perf_safe_title": "保守",
-    "bcx_perf_safe_summary": "65% 分辨率 · 1 GB 内存 · 兼容优先",
     "bcx_perf_balanced_title": "均衡",
-    "bcx_perf_balanced_summary": "85% 分辨率 · 2 GB 内存 · 开启持续性能模式",
     "bcx_perf_performance_title": "性能",
-    "bcx_perf_performance_summary": "100% 分辨率 · 3 GB 内存 · 面向 8 GB 机型",
+    "bcx_perf_extreme_title": "大内存",
+    "bcx_perf_extreme_summary": "100% 分辨率 · 4 GB 内存 · 面向 16 GB 机型",
     "bcx_perf_revert_title": "还原原始设置",
     "bcx_perf_revert_summary": "恢复应用档案之前的数值",
     "bcx_perf_note_title": "档案会改动什么",
@@ -213,6 +233,20 @@ add_strings("values-zh-rCN/strings.xml", {
     "bcx_perf_reverted_toast": "已还原原始设置",
     "bcx_perf_nothing_toast": "没有可还原的档案记录",
 })
+
+# Tier copy follows the 8 / 12 / 16 GB device classes.
+upsert_string("values/strings.xml", "bcx_perf_safe_summary",
+           "75% resolution - 1.5 GB RAM - devices under 8 GB")
+upsert_string("values/strings.xml", "bcx_perf_balanced_summary",
+           "85% resolution - 2 GB RAM - 8 GB devices")
+upsert_string("values/strings.xml", "bcx_perf_performance_summary",
+           "100% resolution - 3 GB RAM - 12 GB devices")
+upsert_string("values-zh-rCN/strings.xml", "bcx_perf_safe_summary",
+           "75% 分辨率 · 1.5 GB 内存 · 8 GB 以下机型")
+upsert_string("values-zh-rCN/strings.xml", "bcx_perf_balanced_summary",
+           "85% 分辨率 · 2 GB 内存 · 面向 8 GB 机型")
+upsert_string("values-zh-rCN/strings.xml", "bcx_perf_performance_summary",
+           "100% 分辨率 · 3 GB 内存 · 面向 12 GB 机型")
 
 # ------------------------------------------------------------ entry point ----
 main_prefs = RES / "xml/pref_main.xml"
@@ -265,6 +299,7 @@ public final class BlockCraftPerformanceProfile {
     public static final int SAFE = 1;
     public static final int BALANCED = 2;
     public static final int PERFORMANCE = 3;
+    public static final int EXTREME = 4;
 
     public static final String KEY_PROFILE = "bcx_performance_profile";
 
@@ -297,24 +332,27 @@ public final class BlockCraftPerformanceProfile {
                 return context.getString(R.string.bcx_perf_balanced_title);
             case PERFORMANCE:
                 return context.getString(R.string.bcx_perf_performance_title);
+            case EXTREME:
+                return context.getString(R.string.bcx_perf_extreme_title);
             default:
                 return "";
         }
     }
 
     /**
-     * Conservative recommendation. Weak RAM, few cores or a sub-1080p panel
-     * fall back to the safe tier instead of guessing a higher one.
+     * Recommendation in device-RAM classes: 8 / 12 / 16 GB. The boundaries are
+     * slightly under the nominal value because Android reports less than the
+     * physical total, so a nominal 8 GB phone still lands in the 8 GB class.
+     * 32-bit runtimes stay on the safe tier: their heap address space is the
+     * real limit, not the installed RAM.
      */
     public static int recommended(Context context) {
-        int ram = Tools.getTotalDeviceMemory(context);
-        int cores = Runtime.getRuntime().availableProcessors();
-        int minSide = Math.min(
-                context.getResources().getDisplayMetrics().widthPixels,
-                context.getResources().getDisplayMetrics().heightPixels);
-        if (ram <= 4096 || cores <= 4 || minSide < 1080) return SAFE;
-        if (ram <= 6144) return BALANCED;
-        return PERFORMANCE;
+        if (is32BitsDevice()) return SAFE;
+        float gb = Tools.getTotalDeviceMemory(context) / 1024f;
+        if (gb >= 15.5f) return EXTREME;
+        if (gb >= 11.5f) return PERFORMANCE;
+        if (gb >= 7.5f) return BALANCED;
+        return SAFE;
     }
 
     public static String describeDevice(Context context) {
@@ -342,7 +380,7 @@ public final class BlockCraftPerformanceProfile {
     }
 
     public static void apply(Context context, int tier) {
-        if (tier < SAFE || tier > PERFORMANCE) return;
+        if (tier < SAFE || tier > EXTREME) return;
         SharedPreferences prefs = preferences(context);
         SharedPreferences.Editor editor = prefs.edit();
         if (!prefs.getBoolean(KEY_BACKUP_VALID, false)) {
@@ -362,8 +400,8 @@ public final class BlockCraftPerformanceProfile {
         boolean alternateSurface;
         switch (tier) {
             case SAFE:
-                allocation = 1024;
-                resolution = 65;
+                allocation = 1536;
+                resolution = 75;
                 sustained = false;
                 alternateSurface = false;
                 break;
@@ -373,8 +411,14 @@ public final class BlockCraftPerformanceProfile {
                 sustained = true;
                 alternateSurface = true;
                 break;
-            default:
+            case PERFORMANCE:
                 allocation = 3072;
+                resolution = 100;
+                sustained = true;
+                alternateSurface = true;
+                break;
+            default:
+                allocation = 4096;
                 resolution = 100;
                 sustained = true;
                 alternateSurface = true;
@@ -421,10 +465,12 @@ public final class BlockCraftPerformanceProfile {
     private static int clampAllocation(Context context, int value) {
         int min = context.getResources().getInteger(R.integer.memory_seekbar_min);
         int increment = context.getResources().getInteger(R.integer.memory_seekbar_increment);
-        // Never claim more than the upstream headroom rule allows, and keep at
-        // least half a gigabyte for Android on small-RAM devices.
+        // Never claim more than the upstream headroom rule allows, never leave
+        // Android less than half a gigabyte, and never hand the game more than
+        // a third of the physical RAM on small devices.
         int deviceRam = Tools.getTotalDeviceMemory(context);
-        int max = Math.max(min, Math.min(maxAllocation(context), deviceRam - 512));
+        int max = Math.max(min, Math.min(
+                Math.min(maxAllocation(context), deviceRam - 512), deviceRam / 3));
         int clamped = Math.max(min, Math.min(value, max));
         return (clamped / increment) * increment;
     }
@@ -473,6 +519,7 @@ public class LauncherPreferencePerformanceFragment extends LauncherPreferenceFra
         bindTier("bcx_profile_safe", BlockCraftPerformanceProfile.SAFE);
         bindTier("bcx_profile_balanced", BlockCraftPerformanceProfile.BALANCED);
         bindTier("bcx_profile_performance", BlockCraftPerformanceProfile.PERFORMANCE);
+        bindTier("bcx_profile_extreme", BlockCraftPerformanceProfile.EXTREME);
         Preference revert = findPreference("bcx_profile_revert");
         if (revert != null) {
             revert.setOnPreferenceClickListener(clicked -> {
@@ -514,6 +561,8 @@ public class LauncherPreferencePerformanceFragment extends LauncherPreferenceFra
                 R.string.bcx_perf_balanced_summary, active, recommendedProfile);
         markTier("bcx_profile_performance", BlockCraftPerformanceProfile.PERFORMANCE,
                 R.string.bcx_perf_performance_summary, active, recommendedProfile);
+        markTier("bcx_profile_extreme", BlockCraftPerformanceProfile.EXTREME,
+                R.string.bcx_perf_extreme_summary, active, recommendedProfile);
     }
 
     private void markTier(String key, int tier, int summaryRes, int active, int recommendedProfile) {
