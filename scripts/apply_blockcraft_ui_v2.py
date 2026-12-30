@@ -146,6 +146,10 @@ def make_home_scrollable(source):
     ]
     for old, new in replacements:
         count = source.count(old)
+        # Both the navigation and hero columns contain a weighted spacer.
+        if old.startswith('   <View android:layout_width="match_parent"') and count == 2:
+            source = source.replace(old, new)
+            continue
         if count != 1:
             raise SystemExit("Expected one responsive launcher layout anchor, found " + str(count) + ": " + old[:90])
         source = source.replace(old, new, 1)
