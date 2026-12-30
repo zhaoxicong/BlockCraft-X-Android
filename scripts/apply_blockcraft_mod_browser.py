@@ -36,11 +36,18 @@ def put(relative, source):
         ET.parse(path)
 
 
-def replace(path, before, after, label):
-    """Replace one anchor; a second run finds the result and does nothing."""
+def replace(path, before, after, label, marker=None):
+    """Replace one anchor; a second run finds the result and does nothing.
+
+    Later scripts may edit the text this one inserts, so a call can pass a
+    stable marker instead of relying on the whole replacement staying intact.
+    """
     source = path.read_text(encoding="utf-8")
-    # Several anchors survive their own replacement, so check the result first.
-    if after in source:
+    if marker is not None:
+        if marker in source:
+            return False
+    elif after in source:
+        # Several anchors survive their own replacement, so check the result first.
         return False
     if before not in source:
         raise SystemExit("Anchor not found (%s) in %s" % (label, path))
@@ -149,7 +156,8 @@ replace(MODPACKS / "api/CurseforgeApi.java",
         }
     }
 """,
-        "curseforge dependency url")
+        "curseforge dependency url",
+        marker="getDependencyDownloadUrl")
 
 replace(MODPACKS / "api/ModrinthApi.java",
         """    @Override
@@ -180,7 +188,8 @@ replace(MODPACKS / "api/ModrinthApi.java",
         return url == null ? null : url.getAsString();
     }
 """,
-        "modrinth dependency url")
+        "modrinth dependency url",
+        marker="getDependencyDownloadUrl")
 
 # ------------------------------------------------- single mod installation ----
 (MODPACKS / "api/InstanceModInstaller.java").write_text("""package net.kdt.pojavlaunch.modloaders.modpacks.api;
@@ -314,7 +323,8 @@ replace(MODPACKS / "api/ModpackApi.java",
     /**
      * Install the mod(pack).
 """,
-        "modpack api single mod install")
+        "modpack api single mod install",
+        marker="default void handleModInstallation")
 
 replace(MODPACKS / "api/CommonApi.java",
         """    private @NonNull ModpackApi getModpackApi(int apiSource) {
@@ -326,7 +336,8 @@ replace(MODPACKS / "api/CommonApi.java",
 
     private @NonNull ModpackApi getModpackApi(int apiSource) {
 """,
-        "common api dependency dispatch")
+        "common api dependency dispatch",
+        marker="getDependencyDownloadUrl")
 
 # -------------------------------------------------------- current instance ----
 (MODPACKS / "CurrentInstance.java").write_text("""package net.kdt.pojavlaunch.modloaders.modpacks;
@@ -453,7 +464,8 @@ replace(MODPACKS / "ModItemAdapter.java",
                         }
                     });
 """,
-        "adapter install click")
+        "adapter install click",
+        marker="handleModInstallation")
 
 # ---------------------------------------------------------- search fragment ----
 replace(FRAGMENTS / "SearchModFragment.java",
