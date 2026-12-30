@@ -38,6 +38,8 @@ jobs:
           mkdir -p scripts
           cp .blockcraftx-config/scripts/apply_blockcraft_branding.py scripts/
           cp .blockcraftx-config/scripts/check_elf_alignment.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_ui_v2.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_liquid_glass.py scripts/
 
       - name: Validate BlockCraft X build scripts
         run: |
@@ -92,6 +94,10 @@ jobs:
       - name: Apply BlockCraft X UI v2
         run: |
           python3 scripts/apply_blockcraft_ui_v2.py
+
+      - name: Apply BlockCraft X Liquid Glass theme
+        run: |
+          python3 scripts/apply_blockcraft_liquid_glass.py
 
       - name: Build debug APK
         run: |
