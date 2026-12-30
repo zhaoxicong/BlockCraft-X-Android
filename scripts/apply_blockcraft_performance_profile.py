@@ -69,6 +69,7 @@ def upsert_string(relative, name, value):
 PROFILE_ICONS = {
     "bcx_ic_gauge": "M20.38,8.57l-1.23,1.85a8,8 0 0,1 -0.22,7.58H5.07A8,8 0 0,1 15.58,6.85l1.85,-1.23A10,10 0 0,0 3.35,19a2,2 0 0,0 1.72,1h13.85a2,2 0 0,0 1.74,-1 10,10 0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0 0,0 2.83,0l5.66,-8.49 -8.49,5.66a2,2 0 0,0 0,2.83z",
     "bcx_ic_restore": "M13,3c-4.97,0 -9,4.03 -9,9H1l3.89,3.89 0.07,0.14L9,12H6c0,-3.87 3.13,-7 7,-7s7,3.13 7,7 -3.13,7 -7,7c-1.93,0 -3.68,-0.79 -4.94,-2.06l-1.42,1.42C8.27,19.99 10.51,21 13,21c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,8v5l4.28,2.54 0.72,-1.21 -3.5,-2.08V8H12z",
+    "bcx_ic_tune": "M3,17v2h6v-2H3zM3,5v2h10V5H3zM13,21v-2h8v-2h-8v-2h-2v6H13zM7,9v2H3v2h4v2h2V9H7zM21,13v-2H11v2H21zM15,9h2V7h4V5h-4V3h-2V9z",
 }
 for name, path in PROFILE_ICONS.items():
     put("drawable/%s.xml" % name, """<?xml version="1.0" encoding="utf-8"?>
@@ -169,6 +170,11 @@ put("xml/pref_performance.xml", """<?xml version="1.0" encoding="utf-8"?>
             android:summary="@string/bcx_perf_extreme_summary"
             android:icon="@drawable/bcx_ic_gauge"/>
         <Preference
+            android:key="bcx_profile_custom"
+            android:title="@string/bcx_perf_custom_title"
+            android:summary="@string/bcx_perf_custom_hint"
+            android:icon="@drawable/bcx_ic_tune"/>
+        <Preference
             android:key="bcx_profile_revert"
             android:title="@string/bcx_perf_revert_title"
             android:summary="@string/bcx_perf_revert_summary"
@@ -194,7 +200,14 @@ add_strings("values/strings.xml", {
     "bcx_perf_balanced_title": "Balanced",
     "bcx_perf_performance_title": "Performance",
     "bcx_perf_extreme_title": "High memory",
-    "bcx_perf_extreme_summary": "100% resolution - 4 GB RAM - 16 GB devices",
+    "bcx_perf_extreme_summary": "100% resolution - 6 GB RAM - 16 GB devices",
+    "bcx_perf_custom_title": "Custom RAM",
+    "bcx_perf_custom_hint": "Pick the heap size manually",
+    "bcx_perf_custom_dialog_title": "Custom RAM (MB)",
+    "bcx_perf_custom_range": "Allowed range: %1$d-%2$d MB",
+    "bcx_perf_custom_invalid": "Enter a value between %1$d and %2$d",
+    "bcx_perf_custom_applied": "Heap set to %1$d MB",
+    "bcx_perf_custom_summary": "%1$d MB - range %2$d-%3$d MB",
     "bcx_perf_revert_title": "Restore original settings",
     "bcx_perf_revert_summary": "Bring back the values from before the profile",
     "bcx_perf_note_title": "What a profile changes",
@@ -218,7 +231,14 @@ add_strings("values-zh-rCN/strings.xml", {
     "bcx_perf_balanced_title": "均衡",
     "bcx_perf_performance_title": "性能",
     "bcx_perf_extreme_title": "大内存",
-    "bcx_perf_extreme_summary": "100% 分辨率 · 4 GB 内存 · 面向 16 GB 机型",
+    "bcx_perf_extreme_summary": "100% 分辨率 · 6 GB 内存 · 面向 16 GB 机型",
+    "bcx_perf_custom_title": "自定义内存",
+    "bcx_perf_custom_hint": "手动指定分配给游戏的内存",
+    "bcx_perf_custom_dialog_title": "自定义内存（MB）",
+    "bcx_perf_custom_range": "允许范围：%1$d–%2$d MB",
+    "bcx_perf_custom_invalid": "请输入 %1$d–%2$d 之间的数值",
+    "bcx_perf_custom_applied": "已设置为 %1$d MB",
+    "bcx_perf_custom_summary": "%1$d MB · 范围 %2$d–%3$d MB",
     "bcx_perf_revert_title": "还原原始设置",
     "bcx_perf_revert_summary": "恢复应用档案之前的数值",
     "bcx_perf_note_title": "档案会改动什么",
@@ -236,15 +256,15 @@ add_strings("values-zh-rCN/strings.xml", {
 
 # Tier copy follows the 8 / 12 / 16 GB device classes.
 upsert_string("values/strings.xml", "bcx_perf_safe_summary",
-           "75% resolution - 1.5 GB RAM - devices under 8 GB")
+           "75% resolution - 2 GB RAM - devices under 8 GB")
 upsert_string("values/strings.xml", "bcx_perf_balanced_summary",
-           "85% resolution - 2 GB RAM - 8 GB devices")
+           "85% resolution - 3 GB RAM - 8 GB devices")
 upsert_string("values/strings.xml", "bcx_perf_performance_summary",
            "100% resolution - 5 GB RAM - 12 GB devices")
 upsert_string("values-zh-rCN/strings.xml", "bcx_perf_safe_summary",
-           "75% 分辨率 · 1.5 GB 内存 · 8 GB 以下机型")
+           "75% 分辨率 · 2 GB 内存 · 8 GB 以下机型")
 upsert_string("values-zh-rCN/strings.xml", "bcx_perf_balanced_summary",
-           "85% 分辨率 · 2 GB 内存 · 面向 8 GB 机型")
+           "85% 分辨率 · 3 GB 内存 · 面向 8 GB 机型")
 upsert_string("values-zh-rCN/strings.xml", "bcx_perf_performance_summary",
            "100% 分辨率 · 5 GB 内存 · 面向 12 GB 机型")
 
@@ -384,16 +404,7 @@ public final class BlockCraftPerformanceProfile {
         if (tier < SAFE || tier > EXTREME) return;
         SharedPreferences prefs = preferences(context);
         SharedPreferences.Editor editor = prefs.edit();
-        if (!prefs.getBoolean(KEY_BACKUP_VALID, false)) {
-            editor.putInt(BACKUP_PREFIX + KEY_ALLOCATION, LauncherPreferences.PREF_RAM_ALLOCATION);
-            editor.putInt(BACKUP_PREFIX + KEY_RESOLUTION,
-                    Math.round(LauncherPreferences.PREF_SCALE_FACTOR * 100f));
-            editor.putBoolean(BACKUP_PREFIX + KEY_SUSTAINED,
-                    LauncherPreferences.PREF_SUSTAINED_PERFORMANCE);
-            editor.putBoolean(BACKUP_PREFIX + KEY_ALTERNATE_SURFACE,
-                    LauncherPreferences.PREF_USE_ALTERNATE_SURFACE);
-            editor.putBoolean(KEY_BACKUP_VALID, true);
-        }
+        backupIfNeeded(prefs, editor);
 
         int allocation;
         int resolution;
@@ -401,13 +412,13 @@ public final class BlockCraftPerformanceProfile {
         boolean alternateSurface;
         switch (tier) {
             case SAFE:
-                allocation = 1536;
+                allocation = 2048;
                 resolution = 75;
                 sustained = false;
                 alternateSurface = false;
                 break;
             case BALANCED:
-                allocation = 2048;
+                allocation = 3072;
                 resolution = 85;
                 sustained = true;
                 alternateSurface = true;
@@ -419,7 +430,7 @@ public final class BlockCraftPerformanceProfile {
                 alternateSurface = true;
                 break;
             default:
-                allocation = 4096;
+                allocation = 6144;
                 resolution = 100;
                 sustained = true;
                 alternateSurface = true;
@@ -433,6 +444,19 @@ public final class BlockCraftPerformanceProfile {
         editor.putInt(KEY_PROFILE, tier);
         editor.apply();
         LauncherPreferences.loadPreferences(context);
+    }
+
+    /** Stores the pre-profile values once, so a single restore covers both presets and custom heaps. */
+    private static void backupIfNeeded(SharedPreferences prefs, SharedPreferences.Editor editor) {
+        if (prefs.getBoolean(KEY_BACKUP_VALID, false)) return;
+        editor.putInt(BACKUP_PREFIX + KEY_ALLOCATION, LauncherPreferences.PREF_RAM_ALLOCATION);
+        editor.putInt(BACKUP_PREFIX + KEY_RESOLUTION,
+                Math.round(LauncherPreferences.PREF_SCALE_FACTOR * 100f));
+        editor.putBoolean(BACKUP_PREFIX + KEY_SUSTAINED,
+                LauncherPreferences.PREF_SUSTAINED_PERFORMANCE);
+        editor.putBoolean(BACKUP_PREFIX + KEY_ALTERNATE_SURFACE,
+                LauncherPreferences.PREF_USE_ALTERNATE_SURFACE);
+        editor.putBoolean(KEY_BACKUP_VALID, true);
     }
 
     public static boolean revert(Context context) {
@@ -463,18 +487,45 @@ public final class BlockCraftPerformanceProfile {
         return deviceRam - (deviceRam < 3064 ? 800 : 1024);
     }
 
-    private static int clampAllocation(Context context, int value) {
-        int min = context.getResources().getInteger(R.integer.memory_seekbar_min);
+    public static int allocationMin(Context context) {
+        return context.getResources().getInteger(R.integer.memory_seekbar_min);
+    }
+
+    /** Highest heap this device is allowed to expose, aligned to the slider step. */
+    public static int allocationMax(Context context) {
+        int min = allocationMin(context);
         int increment = context.getResources().getInteger(R.integer.memory_seekbar_increment);
-        // Never claim more than the upstream headroom rule allows, never leave
-        // Android less than half a gigabyte, and never hand the game more than
-        // a third of the physical RAM. 12 GB devices may use up to half, which
-        // is what lets the 12 GB profile allocate 5 GB.
         int deviceRam = Tools.getTotalDeviceMemory(context);
-        int share = deviceRam >= 10240 ? 2 : 3;
+        // Keep the upstream headroom rule, leave Android at least half a
+        // gigabyte, and hand the game at most half of the RAM once the device
+        // is 8 GB class or better (a third below that).
+        int share = deviceRam >= 7000 ? 2 : 3;
         int max = Math.max(min, Math.min(
                 Math.min(maxAllocation(context), deviceRam - 512), deviceRam / share));
-        int clamped = Math.max(min, Math.min(value, max));
+        return (max / increment) * increment;
+    }
+
+    public static int currentAllocation(Context context) {
+        return preferences(context).getInt(KEY_ALLOCATION, LauncherPreferences.PREF_RAM_ALLOCATION);
+    }
+
+    /** Applies a user-typed heap size, clamped to the device range. */
+    public static int setCustomAllocation(Context context, int megabytes) {
+        SharedPreferences prefs = preferences(context);
+        SharedPreferences.Editor editor = prefs.edit();
+        backupIfNeeded(prefs, editor);
+        int applied = clampAllocation(context, megabytes);
+        editor.putInt(KEY_ALLOCATION, applied);
+        editor.putInt(KEY_PROFILE, NONE);
+        editor.apply();
+        LauncherPreferences.loadPreferences(context);
+        return applied;
+    }
+
+    private static int clampAllocation(Context context, int value) {
+        int min = allocationMin(context);
+        int increment = context.getResources().getInteger(R.integer.memory_seekbar_increment);
+        int clamped = Math.max(min, Math.min(value, allocationMax(context)));
         return (clamped / increment) * increment;
     }
 
@@ -500,10 +551,14 @@ for marker in ("BlockCraftPerformanceProfile", "KEY_PROFILE", "is32BitsDevice", 
 # --------------------------------------------------------------- java screen ----
 screen_java = r'''package net.kdt.pojavlaunch.prefs.screens;
 
+import android.content.Context;
 import android.os.Bundle;
+import android.text.InputType;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 
 import net.kdt.pojavlaunch.R;
@@ -523,6 +578,13 @@ public class LauncherPreferencePerformanceFragment extends LauncherPreferenceFra
         bindTier("bcx_profile_balanced", BlockCraftPerformanceProfile.BALANCED);
         bindTier("bcx_profile_performance", BlockCraftPerformanceProfile.PERFORMANCE);
         bindTier("bcx_profile_extreme", BlockCraftPerformanceProfile.EXTREME);
+        Preference custom = findPreference("bcx_profile_custom");
+        if (custom != null) {
+            custom.setOnPreferenceClickListener(clicked -> {
+                showCustomAllocationDialog();
+                return true;
+            });
+        }
         Preference revert = findPreference("bcx_profile_revert");
         if (revert != null) {
             revert.setOnPreferenceClickListener(clicked -> {
@@ -566,6 +628,53 @@ public class LauncherPreferencePerformanceFragment extends LauncherPreferenceFra
                 R.string.bcx_perf_performance_summary, active, recommendedProfile);
         markTier("bcx_profile_extreme", BlockCraftPerformanceProfile.EXTREME,
                 R.string.bcx_perf_extreme_summary, active, recommendedProfile);
+        Preference custom = findPreference("bcx_profile_custom");
+        if (custom != null) {
+            Context context = requireContext();
+            custom.setSummary(getString(R.string.bcx_perf_custom_summary,
+                    BlockCraftPerformanceProfile.currentAllocation(context),
+                    BlockCraftPerformanceProfile.allocationMin(context),
+                    BlockCraftPerformanceProfile.allocationMax(context)));
+        }
+    }
+
+    private void showCustomAllocationDialog() {
+        Context context = requireContext();
+        int min = BlockCraftPerformanceProfile.allocationMin(context);
+        int max = BlockCraftPerformanceProfile.allocationMax(context);
+        EditText input = new EditText(context);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setSingleLine(true);
+        input.setText(String.valueOf(BlockCraftPerformanceProfile.currentAllocation(context)));
+        input.setSelection(input.getText().length());
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.bcx_perf_custom_dialog_title)
+                .setMessage(getString(R.string.bcx_perf_custom_range, min, max))
+                .setView(input)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    int value;
+                    try {
+                        value = Integer.parseInt(input.getText().toString().trim());
+                    } catch (NumberFormatException error) {
+                        Toast.makeText(context,
+                                getString(R.string.bcx_perf_custom_invalid, min, max),
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (value < min || value > max) {
+                        Toast.makeText(context,
+                                getString(R.string.bcx_perf_custom_invalid, min, max),
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    int applied = BlockCraftPerformanceProfile.setCustomAllocation(context, value);
+                    Toast.makeText(context,
+                            getString(R.string.bcx_perf_custom_applied, applied),
+                            Toast.LENGTH_SHORT).show();
+                    refreshState();
+                })
+                .show();
     }
 
     private void markTier(String key, int tier, int summaryRes, int active, int recommendedProfile) {
