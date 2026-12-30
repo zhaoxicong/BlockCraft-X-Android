@@ -61,10 +61,11 @@ jobs:
           cp .blockcraftx-config/scripts/apply_blockcraft_design_system.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_offline_account.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_custom_skin.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_authlib.py scripts/
 
       - name: Validate BlockCraft X build scripts
         run: |
-          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_16kb_alignment.py scripts/apply_blockcraft_bundled_renderers.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_launcher_redesign.py scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py scripts/apply_blockcraft_visual_v3.py scripts/apply_blockcraft_performance_profile.py scripts/apply_blockcraft_engine_settings.py scripts/apply_blockcraft_renderer_presets.py scripts/apply_blockcraft_external_renderers.py scripts/apply_blockcraft_preflight_check.py scripts/apply_blockcraft_renderer_dialog.py scripts/apply_blockcraft_github_news.py scripts/apply_blockcraft_liquid_glass_everywhere.py scripts/apply_blockcraft_design_system.py scripts/apply_blockcraft_offline_account.py scripts/apply_blockcraft_custom_skin.py
+          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_16kb_alignment.py scripts/apply_blockcraft_bundled_renderers.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_launcher_redesign.py scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py scripts/apply_blockcraft_visual_v3.py scripts/apply_blockcraft_performance_profile.py scripts/apply_blockcraft_engine_settings.py scripts/apply_blockcraft_renderer_presets.py scripts/apply_blockcraft_external_renderers.py scripts/apply_blockcraft_preflight_check.py scripts/apply_blockcraft_renderer_dialog.py scripts/apply_blockcraft_github_news.py scripts/apply_blockcraft_liquid_glass_everywhere.py scripts/apply_blockcraft_design_system.py scripts/apply_blockcraft_offline_account.py scripts/apply_blockcraft_custom_skin.py scripts/apply_blockcraft_authlib.py
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -114,6 +115,21 @@ jobs:
       - name: Bundle NG-GL4ES renderer
         run: |
           python3 scripts/apply_blockcraft_bundled_renderers.py
+
+      - name: Bundle authlib-injector
+        # Optional: without the jar, external sign-in still stores the account
+        # but the game keeps using Mojang auth. A missing download must not
+        # break the build.
+        continue-on-error: true
+        run: |
+          DEST=app_pojavlauncher/src/main/assets/components/authlib_injector
+          mkdir -p "$DEST"
+          curl -fsSL --retry 3 -o "$DEST/authlib-injector.jar" \
+            https://github.com/yushijinhun/authlib-injector/releases/download/v1.2.5/authlib-injector-1.2.5.jar
+          if [ -s "$DEST/authlib-injector.jar" ]; then
+            echo "1.2.5" > "$DEST/version"
+            echo "Bundled authlib-injector 1.2.5"
+          fi
 
       - name: Generate language list
         run: |
@@ -190,6 +206,10 @@ jobs:
       - name: Apply BlockCraft X custom skin
         run: |
           python3 scripts/apply_blockcraft_custom_skin.py
+
+      - name: Apply BlockCraft X external sign-in
+        run: |
+          python3 scripts/apply_blockcraft_authlib.py
 
       - name: Build debug APK
         run: |
