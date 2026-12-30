@@ -964,6 +964,71 @@ if "Liquid Glass settings root" not in java:
     )
 settings_java.write_text(java, encoding="utf-8")
 
+# Read-only GPU diagnostics foundation. This does not switch renderers or alter preferences.
+diagnostics_dir = root / "java/net/kdt/pojavlaunch/blockcraft"
+diagnostics_dir.mkdir(parents=True, exist_ok=True)
+diagnostics_java = r'''package net.kdt.pojavlaunch.blockcraft;
+
+import android.os.Build;
+import android.util.Log;
+import net.kdt.pojavlaunch.utils.GLInfoUtils;
+import java.util.Locale;
+
+public final class BlockCraftGpuDiagnostics {
+    private static final String TAG = "BlockCraftGPU";
+    private BlockCraftGpuDiagnostics() {}
+
+    public static final class Snapshot {
+        public final String manufacturer, model, hardware, gpuVendor, gpuRenderer;
+        public final int glesMajor;
+        public final boolean adreno;
+
+        private Snapshot(String manufacturer, String model, String hardware,
+                         String gpuVendor, String gpuRenderer, int glesMajor, boolean adreno) {
+            this.manufacturer = manufacturer;
+            this.model = model;
+            this.hardware = hardware;
+            this.gpuVendor = gpuVendor;
+            this.gpuRenderer = gpuRenderer;
+            this.glesMajor = glesMajor;
+            this.adreno = adreno;
+        }
+
+        public String toLogString() {
+            return String.format(Locale.ROOT,
+                "device=%s %s; hardware=%s; GPU=%s/%s; GLES=%d; Adreno=%s",
+                manufacturer, model, hardware, gpuVendor, gpuRenderer, glesMajor, adreno);
+        }
+    }
+
+    /** Call from an explicit diagnostics screen or background task, not the game render loop. */
+    public static Snapshot collect() {
+        try {
+            GLInfoUtils.GLInfo gl = GLInfoUtils.getGlInfo();
+            Snapshot result = new Snapshot(safe(Build.MANUFACTURER), safe(Build.MODEL),
+                safe(Build.HARDWARE), safe(gl.vendor), safe(gl.renderer),
+                gl.glesMajorVersion, gl.isAdreno());
+            Log.i(TAG, result.toLogString());
+            return result;
+        } catch (Throwable error) {
+            Log.w(TAG, "GPU query unavailable; renderer preferences were not changed", error);
+            return new Snapshot(safe(Build.MANUFACTURER), safe(Build.MODEL),
+                safe(Build.HARDWARE), "unknown", "unavailable", 0, false);
+        }
+    }
+
+    private static String safe(String value) {
+        return value == null || value.trim().isEmpty() ? "unknown" : value.trim();
+    }
+}
+'''
+diagnostics_file = diagnostics_dir / "BlockCraftGpuDiagnostics.java"
+diagnostics_file.write_text(diagnostics_java, encoding="utf-8")
+for required in ("GLInfoUtils.getGlInfo()", "Build.MANUFACTURER", "Build.MODEL",
+                 "gl.isAdreno()", "renderer preferences were not changed"):
+    if required not in diagnostics_java:
+        raise SystemExit(f"GPU diagnostics source missing required marker: {required}")
+
 # Validate every generated XML and critical resources before Gradle starts.
 for xml_file in (
     res / "drawable/blockcraft_menu_button.xml",
