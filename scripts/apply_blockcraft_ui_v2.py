@@ -127,6 +127,32 @@ home = """<?xml version="1.0" encoding="utf-8"?>
  </LinearLayout>
  <View android:id="@+id/_background_display_view" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
 </LinearLayout>"""
+
+# The landscape launcher must remain usable on short phone displays.  Keep the
+# three-column composition, but let the complete dashboard scroll vertically
+# instead of clipping the profile selector and the real play button.
+def make_home_scrollable(source):
+    replacements = [
+        ('<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"\\n  android:layout_marginTop="10dp" android:orientation="horizontal">',
+         '<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"\\n  android:layout_marginTop="10dp" android:fillViewport="false" android:clipToPadding="false"\\n  android:scrollbars="vertical">\\n <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'),
+        ('android:layout_weight="0.82"\\n   android:orientation="vertical"', 'android:layout_weight="0.82"\\n   android:layout_height="wrap_content" android:orientation="vertical"'),
+        ('android:layout_weight="1.62"\\n   android:layout_marginHorizontal="10dp" android:orientation="vertical"', 'android:layout_weight="1.62"\\n   android:layout_height="wrap_content" android:layout_marginHorizontal="10dp" android:orientation="vertical"'),
+        ('android:layout_weight="0.90" android:orientation="vertical"', 'android:layout_weight="0.90" android:layout_height="wrap_content" android:orientation="vertical"'),
+        ('   <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>\\n', ''),
+        ('   <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>\\n', ''),
+        ('android:layout_height="0dp" android:layout_weight="1"\\n    android:layout_marginTop="5dp"', 'android:layout_height="wrap_content" android:minHeight="126dp"\\n    android:layout_marginTop="5dp"'),
+        ('android:layout_height="0dp" android:layout_weight="1"\\n    android:layout_marginTop="9dp"', 'android:layout_height="wrap_content" android:minHeight="126dp"\\n    android:layout_marginTop="9dp"'),
+        (' </LinearLayout>\\n <View android:id="@+id/_background_display_view"', ' </LinearLayout>\\n </ScrollView>\\n <View android:id="@+id/_background_display_view"'),
+    ]
+    for old, new in replacements:
+        count = source.count(old)
+        if count != 1:
+            raise SystemExit("Expected one responsive launcher layout anchor, found " + str(count) + ": " + old[:90])
+        source = source.replace(old, new, 1)
+    return source
+
+home = make_home_scrollable(home)
+
 put("layout-land/fragment_launcher.xml", home)
 
 activity = """<?xml version="1.0" encoding="utf-8"?>
