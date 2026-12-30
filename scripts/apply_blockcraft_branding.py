@@ -964,6 +964,23 @@ if "Liquid Glass settings root" not in java:
     )
 settings_java.write_text(java, encoding="utf-8")
 
+# Verify the exact upstream GLInfoUtils contract before generating the diagnostics class.
+# GLInfoUtils creates and tears down its own EGL pbuffer context, so callers do not
+# need to be on the game render thread; it must never be called per-frame.
+gl_info_source = root / "java/net/kdt/pojavlaunch/utils/GLInfoUtils.java"
+if not gl_info_source.is_file():
+    raise SystemExit(f"GPU diagnostics API source was not found: {gl_info_source}")
+gl_info_text = gl_info_source.read_text(encoding="utf-8")
+for api_marker in (
+    "public static GLInfo getGlInfo()",
+    "public final String vendor;",
+    "public final String renderer;",
+    "public final int glesMajorVersion;",
+    "public boolean isAdreno()",
+):
+    if api_marker not in gl_info_text:
+        raise SystemExit(f"Upstream GLInfoUtils API changed; missing: {api_marker}")
+
 # Read-only GPU diagnostics foundation. This does not switch renderers or alter preferences.
 diagnostics_dir = root / "java/net/kdt/pojavlaunch/blockcraft"
 diagnostics_dir.mkdir(parents=True, exist_ok=True)
