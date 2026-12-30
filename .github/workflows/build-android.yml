@@ -40,10 +40,11 @@ jobs:
           cp .blockcraftx-config/scripts/check_elf_alignment.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_ui_v2.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_liquid_glass.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_management_ui.py scripts/
 
       - name: Validate BlockCraft X build scripts
         run: |
-          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py
+          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_management_ui.py
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -98,6 +99,10 @@ jobs:
       - name: Apply BlockCraft X Liquid Glass theme
         run: |
           python3 scripts/apply_blockcraft_liquid_glass.py
+
+      - name: Apply BlockCraft X management layouts
+        run: |
+          python3 scripts/apply_blockcraft_management_ui.py
 
       - name: Build debug APK
         run: |
