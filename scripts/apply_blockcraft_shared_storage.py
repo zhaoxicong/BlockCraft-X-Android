@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enable a player-visible shared Minecraft directory on Android 11+."""
+"""Configure a player-visible shared game directory for BlockCraft X."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -17,7 +17,7 @@ tools = JAVA / "Tools.java"
 replace_once(
     tools,
     '    public static String DIR_GAME_HOME = Environment.getExternalStorageDirectory().getAbsolutePath() + "/games/Amethyst";',
-    '    // Resolved during initStorageConstants after storage access has been granted.\n    public static String DIR_GAME_HOME = null;'
+    '    // Resolved by initStorageConstants after storage access has been checked.\n    public static String DIR_GAME_HOME = null;'
 )
 replace_once(
     tools,
@@ -32,26 +32,34 @@ replace_once(
         File sharedRoot = new File(Environment.getExternalStorageDirectory(), "games/BlockCraftX");
         File legacyRoot = ctx.getExternalFilesDir(null);
 
-        // Prefer an already-created shared directory. If an existing installation
-        // has game data only in its old app-specific directory, keep using it:
-        // never silently abandon or delete a player's existing worlds/mods.
+        // Keep existing installations on their current data directory until a
+        // dedicated, user-confirmed migration is implemented. New installs use
+        // the shared path so external file managers can manage mods and worlds.
         File sharedGame = new File(sharedRoot, ".minecraft");
         File legacyGame = legacyRoot == null ? null : new File(legacyRoot, ".minecraft");
-        if (sharedGame.isDirectory() || legacyGame == null || !legacyGame.isDirectory()) {
-            return sharedRoot;
+        if (legacyGame != null && legacyGame.isDirectory()
+                && !(sharedGame.isDirectory() && sharedGame.list() != null && sharedGame.list().length > 0)) {
+            return legacyRoot;
         }
-        return legacyRoot;
+        return sharedRoot;
     }'''
 )
 
-test = JAVA / "TestStorageActivity.java"
+activity = JAVA / "TestStorageActivity.java"
 replace_once(
-    test,
-    "import android.content.pm.PackageManager;\nimport android.os.Build;",
-    "import android.content.pm.PackageManager;\nimport android.net.Uri;\nimport android.os.Build;\nimport android.provider.Settings;"
+    activity,
+    '''import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;''',
+    '''import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.Settings;'''
 )
 replace_once(
-    test,
+    activity,
     '''    private final int REQUEST_STORAGE_REQUEST_CODE = 1;
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -68,7 +76,7 @@ replace_once(
         if (Build.VERSION.SDK_INT >= 30) {
             if (!Environment.isExternalStorageManager()) requestAllFilesAccess();
             else exit();
-        } else if (Build.VERSION.SDK_INT >= 23 && !isStorageAllowed(this)) {
+        } else if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29 && !isStorageAllowed(this)) {
             requestStoragePermission();
         } else {
             exit();
@@ -78,15 +86,14 @@ replace_once(
     private void requestAllFilesAccess() {
         waitingForAllFilesAccess = true;
         try {
-            Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                    Uri.parse("package:" + getPackageName()));
-            startActivity(intent);
-        } catch (Exception ignored) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception first) {
             try {
                 startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-            } catch (Exception e) {
+            } catch (Exception second) {
                 waitingForAllFilesAccess = false;
-                Toast.makeText(this, "请在系统设置中允许 BlockCraft X 访问所有文件，然后重新打开应用。", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "请在系统设置中允许 BlockCraft X 访问所有文件。", Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -96,7 +103,7 @@ replace_once(
         super.onResume();
         if (waitingForAllFilesAccess) {
             waitingForAllFilesAccess = false;
-            if (Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()) {
+            if (Environment.isExternalStorageManager()) {
                 exit();
             } else {
                 Toast.makeText(this, "需要允许文件访问权限才能使用共享游戏目录。", Toast.LENGTH_LONG).show();
@@ -113,11 +120,9 @@ manifest = manifest.replace(anchor, anchor + '\n    <uses-permission android:nam
 MANIFEST.write_text(manifest, encoding="utf-8")
 ET.parse(MANIFEST)
 
-# Validate that the patched Java source still has balanced structural braces
-# at a coarse level; real Java compilation remains a separate build step.
-for path in (tools, test):
-    text = path.read_text(encoding="utf-8")
-    if text.count("{") != text.count("}"):
+for path in (tools, activity):
+    source = path.read_text(encoding="utf-8")
+    if source.count("{") != source.count("}"):
         raise SystemExit(f"Unbalanced braces after patch: {path}")
 
-print("Configured shared /games/BlockCraftX storage with legacy-data preservation and Android all-files access gate.")
+print("Configured shared /games/BlockCraftX storage and Android all-files access.")
