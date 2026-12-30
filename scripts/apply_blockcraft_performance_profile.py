@@ -240,13 +240,13 @@ upsert_string("values/strings.xml", "bcx_perf_safe_summary",
 upsert_string("values/strings.xml", "bcx_perf_balanced_summary",
            "85% resolution - 2 GB RAM - 8 GB devices")
 upsert_string("values/strings.xml", "bcx_perf_performance_summary",
-           "100% resolution - 3 GB RAM - 12 GB devices")
+           "100% resolution - 5 GB RAM - 12 GB devices")
 upsert_string("values-zh-rCN/strings.xml", "bcx_perf_safe_summary",
            "75% 分辨率 · 1.5 GB 内存 · 8 GB 以下机型")
 upsert_string("values-zh-rCN/strings.xml", "bcx_perf_balanced_summary",
            "85% 分辨率 · 2 GB 内存 · 面向 8 GB 机型")
 upsert_string("values-zh-rCN/strings.xml", "bcx_perf_performance_summary",
-           "100% 分辨率 · 3 GB 内存 · 面向 12 GB 机型")
+           "100% 分辨率 · 5 GB 内存 · 面向 12 GB 机型")
 
 # ------------------------------------------------------------ entry point ----
 main_prefs = RES / "xml/pref_main.xml"
@@ -340,18 +340,19 @@ public final class BlockCraftPerformanceProfile {
     }
 
     /**
-     * Recommendation in device-RAM classes: 8 / 12 / 16 GB. The boundaries are
-     * slightly under the nominal value because Android reports less than the
-     * physical total, so a nominal 8 GB phone still lands in the 8 GB class.
+     * Recommendation in device-RAM classes: 8 / 12 / 16 GB. Android reports
+     * less than the nominal capacity, so the class thresholds sit clearly
+     * below 8/12/16 (7 GB, 10 GB, 13 GB) instead of at the exact values:
+     * otherwise a nominal 12 GB phone reporting 11.2 GB would drop a class.
      * 32-bit runtimes stay on the safe tier: their heap address space is the
      * real limit, not the installed RAM.
      */
     public static int recommended(Context context) {
         if (is32BitsDevice()) return SAFE;
-        float gb = Tools.getTotalDeviceMemory(context) / 1024f;
-        if (gb >= 15.5f) return EXTREME;
-        if (gb >= 11.5f) return PERFORMANCE;
-        if (gb >= 7.5f) return BALANCED;
+        int ram = Tools.getTotalDeviceMemory(context);
+        if (ram >= 13312) return EXTREME;
+        if (ram >= 10240) return PERFORMANCE;
+        if (ram >= 7000) return BALANCED;
         return SAFE;
     }
 
@@ -412,7 +413,7 @@ public final class BlockCraftPerformanceProfile {
                 alternateSurface = true;
                 break;
             case PERFORMANCE:
-                allocation = 3072;
+                allocation = 5120;
                 resolution = 100;
                 sustained = true;
                 alternateSurface = true;
@@ -467,10 +468,12 @@ public final class BlockCraftPerformanceProfile {
         int increment = context.getResources().getInteger(R.integer.memory_seekbar_increment);
         // Never claim more than the upstream headroom rule allows, never leave
         // Android less than half a gigabyte, and never hand the game more than
-        // a third of the physical RAM on small devices.
+        // a third of the physical RAM. 12 GB devices may use up to half, which
+        // is what lets the 12 GB profile allocate 5 GB.
         int deviceRam = Tools.getTotalDeviceMemory(context);
+        int share = deviceRam >= 10240 ? 2 : 3;
         int max = Math.max(min, Math.min(
-                Math.min(maxAllocation(context), deviceRam - 512), deviceRam / 3));
+                Math.min(maxAllocation(context), deviceRam - 512), deviceRam / share));
         int clamped = Math.max(min, Math.min(value, max));
         return (clamped / increment) * increment;
     }
