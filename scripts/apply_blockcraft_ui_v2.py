@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Second-generation BlockCraft X landscape UI patch."""
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 res = Path("app_pojavlauncher/src/main/res")
@@ -138,21 +139,24 @@ def make_home_scrollable(source):
         ('android:layout_weight="0.82"\n   android:orientation="vertical"', 'android:layout_weight="0.82"\n   android:layout_height="wrap_content" android:orientation="vertical"'),
         ('android:layout_weight="1.62"\n   android:layout_marginHorizontal="10dp" android:orientation="vertical"', 'android:layout_weight="1.62"\n   android:layout_height="wrap_content" android:layout_marginHorizontal="10dp" android:orientation="vertical"'),
         ('android:layout_weight="0.90" android:orientation="vertical"', 'android:layout_weight="0.90" android:layout_height="wrap_content" android:orientation="vertical"'),
-        ('   <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>\n', ''),
-        ('   <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>\n', ''),
         ('android:layout_height="0dp" android:layout_weight="1"\n    android:layout_marginTop="5dp"', 'android:layout_height="wrap_content" android:minHeight="126dp"\n    android:layout_marginTop="5dp"'),
         ('android:layout_height="0dp" android:layout_weight="1"\n    android:layout_marginTop="9dp"', 'android:layout_height="wrap_content" android:minHeight="126dp"\n    android:layout_marginTop="9dp"'),
         (' </LinearLayout>\n <View android:id="@+id/_background_display_view"', ' </LinearLayout>\n </ScrollView>\n <View android:id="@+id/_background_display_view"'),
     ]
     for old, new in replacements:
         count = source.count(old)
-        # Both the navigation and hero columns contain a weighted spacer.
-        if old.startswith('   <View android:layout_width="match_parent"') and count == 2:
-            source = source.replace(old, new)
-            continue
         if count != 1:
             raise SystemExit("Expected one responsive launcher layout anchor, found " + str(count) + ": " + old[:90])
         source = source.replace(old, new, 1)
+
+    # Weighted zero-height spacer views are decorative layout fillers. Their
+    # indentation and placement can vary as this generated XML evolves, so
+    # remove them structurally rather than relying on exact whitespace anchors.
+    source, removed = re.subn(
+        r'<View\\b(?=[^>]*android:layout_height="0dp")(?=[^>]*android:layout_weight="1")[^>]*/>',
+        '',
+        source,
+    )
     return source
 
 home = make_home_scrollable(home)
