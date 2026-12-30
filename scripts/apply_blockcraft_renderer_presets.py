@@ -47,6 +47,8 @@ add_strings("values/strings.xml", {
     "bcx_preset_compat_summary": "MobileGlues (GL on Vulkan) with V-Sync on",
     "bcx_preset_fps_title": "Frame rate first",
     "bcx_preset_fps_summary": "MobileGlues with V-Sync off, no frame cap",
+    "bcx_preset_legacy_title": "Older versions - NG-GL4ES",
+    "bcx_preset_legacy_summary": "Desktop GL translated to GLES, safest for 1.7.10 and 1.12 modpacks",
     "bcx_preset_modern_title": "Modern GL - heavy mods",
     "bcx_preset_modern_summary": "Kopper Zink with the bundled Turnip driver",
     "bcx_preset_driver_title": "Modern GL - system driver",
@@ -62,6 +64,8 @@ add_strings("values-zh-rCN/strings.xml", {
     "bcx_preset_compat_summary": "MobileGlues（GL 转译到 Vulkan）· 垂直同步开启",
     "bcx_preset_fps_title": "帧率优先",
     "bcx_preset_fps_summary": "MobileGlues · 关闭垂直同步、解除帧率上限",
+    "bcx_preset_legacy_title": "老版本 · NG-GL4ES",
+    "bcx_preset_legacy_summary": "桌面 GL 转译到 GLES，1.7.10 / 1.12 整合包最稳",
     "bcx_preset_modern_title": "现代 GL · 重型模组",
     "bcx_preset_modern_summary": "Kopper Zink · 使用内置 Turnip 驱动",
     "bcx_preset_driver_title": "现代 GL · 系统驱动",
@@ -90,6 +94,11 @@ if "bcx_preset_category" not in pref_src:
             android:title="@string/bcx_preset_fps_title"
             android:summary="@string/bcx_preset_fps_summary"
             android:icon="@drawable/bcx_ic_gauge"/>
+        <Preference
+            android:key="bcx_preset_legacy"
+            android:title="@string/bcx_preset_legacy_title"
+            android:summary="@string/bcx_preset_legacy_summary"
+            android:icon="@drawable/bcx_ic_tune"/>
         <Preference
             android:key="bcx_preset_modern"
             android:title="@string/bcx_preset_modern_title"
@@ -136,9 +145,11 @@ public final class BlockCraftRendererPreset {
     public static final int FPS = 1;
     public static final int MODERN = 2;
     public static final int DRIVER = 3;
+    public static final int LEGACY = 4;
 
     private static final String RENDERER_GLUES = BlockCraftRenderer.DEFAULT_ID;
     private static final String RENDERER_KOPPER = "opengles3_desktopgl_zink_kopper";
+    private static final String RENDERER_GL4ES = "opengles2";
 
     private BlockCraftRendererPreset() {}
 
@@ -148,6 +159,7 @@ public final class BlockCraftRendererPreset {
             case FPS: return R.string.bcx_preset_fps_summary;
             case MODERN: return R.string.bcx_preset_modern_summary;
             case DRIVER: return R.string.bcx_preset_driver_summary;
+            case LEGACY: return R.string.bcx_preset_legacy_summary;
             default: return 0;
         }
     }
@@ -156,6 +168,7 @@ public final class BlockCraftRendererPreset {
     public static boolean isSupported(Context context, int preset) {
         List<String> renderers = BlockCraftRenderer.compatibleIds(context);
         if (preset == MODERN || preset == DRIVER) return renderers.contains(RENDERER_KOPPER);
+        if (preset == LEGACY) return renderers.contains(RENDERER_GL4ES);
         if (preset == COMPAT || preset == FPS) return renderers.contains(RENDERER_GLUES);
         return false;
     }
@@ -185,6 +198,11 @@ public final class BlockCraftRendererPreset {
                 systemDriver = true;
                 vsync = true;
                 break;
+            case LEGACY:
+                renderer = RENDERER_GL4ES;
+                systemDriver = false;
+                vsync = true;
+                break;
             default:
                 renderer = RENDERER_GLUES;
                 systemDriver = false;
@@ -212,6 +230,7 @@ public final class BlockCraftRendererPreset {
         if (renderer.equals(RENDERER_KOPPER)) {
             return systemDriver ? DRIVER : MODERN;
         }
+        if (renderer.equals(RENDERER_GL4ES)) return LEGACY;
         if (renderer.equals(RENDERER_GLUES)) return vsync ? COMPAT : FPS;
         return NONE;
     }
@@ -253,6 +272,7 @@ if "bindPresets" not in screen_src:
         + "        int activePreset = BlockCraftRendererPreset.current(requireContext());\n"
         + "        markPreset(\"bcx_preset_compat\", BlockCraftRendererPreset.COMPAT, activePreset);\n"
         + "        markPreset(\"bcx_preset_fps\", BlockCraftRendererPreset.FPS, activePreset);\n"
+        + "        markPreset(\"bcx_preset_legacy\", BlockCraftRendererPreset.LEGACY, activePreset);\n"
         + "        markPreset(\"bcx_preset_modern\", BlockCraftRendererPreset.MODERN, activePreset);\n"
         + "        markPreset(\"bcx_preset_driver\", BlockCraftRendererPreset.DRIVER, activePreset);\n",
         1,
@@ -262,6 +282,7 @@ if "bindPresets" not in screen_src:
     private void bindPresets() {
         bindPreset("bcx_preset_compat", BlockCraftRendererPreset.COMPAT);
         bindPreset("bcx_preset_fps", BlockCraftRendererPreset.FPS);
+        bindPreset("bcx_preset_legacy", BlockCraftRendererPreset.LEGACY);
         bindPreset("bcx_preset_modern", BlockCraftRendererPreset.MODERN);
         bindPreset("bcx_preset_driver", BlockCraftRendererPreset.DRIVER);
     }
@@ -304,7 +325,9 @@ if "bindPresets" not in screen_src:
         raise SystemExit("performance screen bindTier anchor not found")
     screen_src = screen_src.replace(method_anchor, methods + method_anchor, 1)
 
-for marker in ("bindPresets()", "markPreset(\"bcx_preset_compat\"", "BlockCraftRendererPreset.apply"):
+for marker in ("bindPresets()", "markPreset(\"bcx_preset_compat\"",
+               "markPreset(\"bcx_preset_legacy\"", "bcx_preset_legacy",
+               "BlockCraftRendererPreset.apply"):
     if marker not in screen_src:
         raise SystemExit("performance screen missing marker after patch: %s" % marker)
 screen.write_text(screen_src, encoding="utf-8")
