@@ -22,6 +22,9 @@ replacements = {
     'resValue "string", "app_short_name", "Amethyst"': 'resValue "string", "app_short_name", "BlockCraft X"',
     "resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder'": "resValue 'string', 'storageProviderAuthorities', 'com.blockcraftx.launcher.scoped.gamefolder'",
     "resValue 'string', 'application_package', 'org.angelauramc.amethyst'": "resValue 'string', 'application_package', 'com.blockcraftx.launcher'",
+    # Keep upgrades installable while setting the first BlockCraft X beta label.
+    "versionCode 10000000": "versionCode 10000001",
+    "versionName getVersionName()": 'versionName "0.1Beta"',
 }
 for old, new in replacements.items():
     if old not in g:
