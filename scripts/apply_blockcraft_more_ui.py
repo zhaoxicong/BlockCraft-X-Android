@@ -498,4 +498,253 @@ put("layout/activity_import_control.xml", """<?xml version="1.0" encoding="utf-8
  </LinearLayout>
 </LinearLayout>""")
 
+# ---------------------------------------------------- side sheet host ----
+# Hosts the quick-settings panel and several editor panels. It was still the
+# dark control-editor surface, which put a white card on a black sheet.
+put("layout/dialog_side_dialog.xml", """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ xmlns:app="http://schemas.android.com/apk/res-auto"
+ xmlns:tools="http://schemas.android.com/tools"
+ android:layout_width="280dp" android:layout_height="wrap_content"
+ android:layout_gravity="center_vertical"
+ android:layout_marginVertical="16dp"
+ android:orientation="vertical"
+ android:background="@drawable/bcx_card_static">
+
+ <TextView android:id="@+id/side_dialog_title_textview"
+  android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:paddingStart="16dp" android:paddingEnd="16dp"
+  android:paddingTop="16dp" android:paddingBottom="10dp"
+  android:textColor="#1F2937" android:textSize="16sp" android:textStyle="bold"
+  android:visibility="gone"
+  tools:text="快捷设置"
+  tools:visibility="visible"/>
+
+ <View android:id="@+id/side_dialog_title_divider"
+  android:layout_width="match_parent" android:layout_height="1dp"
+  android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
+  android:background="#E6E8EB"
+  android:visibility="gone"
+  tools:visibility="visible"/>
+
+ <com.kdt.DefocusableScrollView android:id="@+id/side_dialog_scrollview"
+  android:layout_width="match_parent" android:layout_height="0dp"
+  android:layout_weight="1"/>
+
+ <View android:layout_width="match_parent" android:layout_height="1dp"
+  android:background="#E6E8EB"/>
+
+ <RelativeLayout android:layout_width="match_parent" android:layout_height="56dp"
+  android:paddingStart="8dp" android:paddingEnd="8dp">
+
+  <Button android:id="@+id/side_dialog_start_button"
+   android:layout_width="wrap_content" android:layout_height="44dp"
+   android:layout_alignParentStart="true" android:layout_centerVertical="true"
+   android:background="?attr/selectableItemBackgroundBorderless"
+   android:minWidth="0dp" android:paddingStart="14dp" android:paddingEnd="14dp"
+   android:textColor="#6B7280" android:textSize="14sp"
+   android:visibility="gone"
+   tools:text="取消"
+   tools:visibility="visible"/>
+
+  <Button android:id="@+id/side_dialog_end_button"
+   android:layout_width="wrap_content" android:layout_height="44dp"
+   android:layout_alignParentEnd="true" android:layout_centerVertical="true"
+   android:background="?attr/selectableItemBackgroundBorderless"
+   android:minWidth="0dp" android:paddingStart="14dp" android:paddingEnd="14dp"
+   android:textColor="#2F7D8A" android:textSize="14sp" android:textStyle="bold"
+   android:visibility="gone"
+   tools:text="确定"
+   tools:visibility="visible"
+   tools:ignore="RelativeOverlap"/>
+ </RelativeLayout>
+</LinearLayout>""")
+
+
+# ------------------------------------------------------ java runtime row ----
+# Was: two labels placed by vertical bias 0.28 plus two action views stacked
+# on the same edge. Now: a two-line label block with the actions on the end.
+put("layout/item_multirt_runtime.xml", """<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+ xmlns:android="http://schemas.android.com/apk/res/android"
+ xmlns:app="http://schemas.android.com/apk/res-auto"
+ xmlns:tools="http://schemas.android.com/tools"
+ android:layout_width="match_parent" android:layout_height="60dp"
+ android:paddingStart="16dp" android:paddingEnd="8dp">
+
+ <TextView android:id="@+id/multirt_view_java_version"
+  android:layout_width="0dp" android:layout_height="wrap_content"
+  android:ellipsize="end" android:maxLines="1"
+  android:textColor="#1F2937" android:textSize="14sp"
+  app:layout_constraintBottom_toTopOf="@+id/multirt_view_java_version_full"
+  app:layout_constraintEnd_toStartOf="@+id/multirt_view_removebtn"
+  app:layout_constraintStart_toStartOf="parent"
+  app:layout_constraintTop_toTopOf="parent"
+  tools:text="Java 17"/>
+
+ <TextView android:id="@+id/multirt_view_java_version_full"
+  android:layout_width="0dp" android:layout_height="wrap_content"
+  android:ellipsize="end" android:maxLines="1"
+  android:textColor="#6B7280" android:textSize="12sp"
+  app:layout_constraintBottom_toBottomOf="parent"
+  app:layout_constraintEnd_toEndOf="@+id/multirt_view_java_version"
+  app:layout_constraintStart_toStartOf="@+id/multirt_view_java_version"
+  app:layout_constraintTop_toBottomOf="@+id/multirt_view_java_version"
+  tools:text="17.0.9"/>
+
+ <ImageButton android:id="@+id/multirt_view_removebtn"
+  android:layout_width="44dp" android:layout_height="44dp"
+  android:background="?attr/selectableItemBackgroundBorderless"
+  android:padding="11dp" android:scaleType="fitCenter"
+  android:src="@drawable/ic_menu_delete_forever"
+  android:visibility="gone"
+  app:layout_constraintBottom_toBottomOf="parent"
+  app:layout_constraintEnd_toEndOf="parent"
+  app:layout_constraintTop_toTopOf="parent"
+  tools:visibility="visible"/>
+
+ <Button android:id="@+id/multirt_view_setdefaultbtn"
+  android:layout_width="wrap_content" android:layout_height="40dp"
+  android:background="@drawable/bcx_ghost"
+  android:minWidth="0dp" android:paddingStart="14dp" android:paddingEnd="14dp"
+  android:text="@string/multirt_config_setdefault"
+  android:textColor="#2F7D8A" android:textSize="13sp"
+  android:visibility="gone"
+  app:layout_constraintBottom_toBottomOf="parent"
+  app:layout_constraintEnd_toEndOf="parent"
+  app:layout_constraintTop_toTopOf="parent"
+  tools:visibility="visible"/>
+</androidx.constraintlayout.widget.ConstraintLayout>""")
+
+
+# ------------------------------------------------------- progress chrome ----
+put("layout/view_progress.xml", """<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+ xmlns:android="http://schemas.android.com/apk/res/android"
+ xmlns:app="http://schemas.android.com/apk/res-auto"
+ xmlns:tools="http://schemas.android.com/tools"
+ android:layout_width="match_parent" android:layout_height="match_parent">
+
+ <ProgressBar android:id="@+id/progress_generic_progressbar"
+  android:layout_width="40dp" android:layout_height="30dp"
+  android:indeterminateTint="#2F7D8A"
+  app:layout_constraintBottom_toBottomOf="parent"
+  app:layout_constraintStart_toStartOf="parent"/>
+
+ <TextView android:id="@+id/progress_textview"
+  android:layout_width="0dp" android:layout_height="0dp"
+  android:gravity="center_vertical"
+  android:paddingStart="4dp" android:paddingEnd="40dp"
+  android:textColor="#1F2937" android:textSize="12sp"
+  tools:text="正在处理 5 项任务"
+  app:layout_constraintBottom_toBottomOf="@+id/progress_generic_progressbar"
+  app:layout_constraintEnd_toStartOf="@id/progress_flip_arrow"
+  app:layout_constraintStart_toEndOf="@+id/progress_generic_progressbar"
+  app:layout_constraintTop_toTopOf="@+id/progress_generic_progressbar"
+  tools:ignore="RtlSymmetry"/>
+
+ <ImageView android:id="@+id/progress_flip_arrow"
+  android:layout_width="24dp" android:layout_height="24dp"
+  android:layout_marginEnd="10dp"
+  android:tint="#9CA3AF"
+  app:srcCompat="@drawable/spinner_arrow"
+  app:layout_constraintBottom_toBottomOf="@id/progress_generic_progressbar"
+  app:layout_constraintEnd_toEndOf="parent"
+  app:layout_constraintTop_toTopOf="@id/progress_generic_progressbar"/>
+
+ <LinearLayout android:id="@+id/progress_linear_layout"
+  android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:orientation="vertical" android:visibility="gone"
+  android:paddingStart="16dp" android:paddingEnd="16dp"
+  android:paddingTop="14dp" android:weightSum="3"
+  app:layout_constraintBottom_toTopOf="@+id/progress_generic_progressbar"
+  tools:layout_height="100dp"
+  tools:visibility="visible"/>
+</androidx.constraintlayout.widget.ConstraintLayout>""")
+
+
+# ------------------------------------------------------------ list rows ----
+put("layout/item_simple_list_1.xml", """<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+ xmlns:tools="http://schemas.android.com/tools"
+ android:id="@android:id/text1"
+ android:layout_width="match_parent" android:layout_height="wrap_content"
+ android:minHeight="48dp"
+ android:gravity="center_vertical"
+ android:paddingStart="16dp" android:paddingEnd="16dp"
+ android:textColor="#1F2937" android:textSize="14sp"
+ tools:text="BlockCraft X 版本：0.1"/>""")
+
+put("layout/item_centered_textview.xml", """<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@android:id/text1"
+ android:layout_width="match_parent" android:layout_height="wrap_content"
+ android:minHeight="44dp"
+ android:singleLine="true"
+ android:ellipsize="marquee"
+ android:gravity="center"
+ android:textColor="#1F2937" android:textSize="14sp"/>""")
+
+put("layout/item_centered_textview_large.xml", """<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@android:id/text1"
+ android:layout_width="match_parent" android:layout_height="wrap_content"
+ android:minHeight="48dp"
+ android:singleLine="true"
+ android:ellipsize="marquee"
+ android:gravity="center"
+ android:textColor="#1F2937" android:textSize="15sp"/>""")
+
+
+# ------------------------------------------------------ small dialogues ----
+put("layout/dialog_live_mouse_speed_editor.xml", """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ xmlns:tools="http://schemas.android.com/tools"
+ android:layout_width="match_parent" android:layout_height="wrap_content"
+ android:orientation="horizontal" android:gravity="center_vertical"
+ android:paddingStart="16dp" android:paddingEnd="16dp"
+ android:paddingTop="12dp" android:paddingBottom="12dp">
+
+ <SeekBar android:id="@+id/mouseSpeed"
+  android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+
+ <TextView android:id="@+id/mouseSpeedTV"
+  android:layout_width="52dp" android:layout_height="wrap_content"
+  android:layout_marginStart="12dp" android:gravity="end"
+  android:textColor="#2F7D8A" android:textSize="14sp"
+  tools:text="100%"/>
+</LinearLayout>""")
+
+put("layout/storage_test_no_sdcard.xml", """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent"
+ android:gravity="center" android:orientation="vertical"
+ android:background="@drawable/bcx_bg" android:padding="24dp">
+
+ <ImageView android:layout_width="96dp" android:layout_height="96dp"
+  android:adjustViewBounds="true"
+  android:src="@drawable/storage_alert"/>
+
+ <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+  android:layout_marginTop="16dp" android:gravity="center"
+  android:text="@string/storage_required"
+  android:textColor="#1F2937" android:textSize="14sp"/>
+</LinearLayout>""")
+
+put("layout/dialog_expendable_list_view.xml", """<?xml version="1.0" encoding="utf-8"?>
+<ExpandableListView xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/expendable_list_view"
+ android:layout_width="match_parent" android:layout_height="200dp"
+ android:background="@drawable/bcx_card_static"
+ android:divider="#E6E8EB" android:dividerHeight="1dp"/>""")
+
+put("layout/view_loading.xml", """<?xml version="1.0" encoding="utf-8"?>
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="wrap_content"
+ style="?android:attr/progressBarStyleHorizontal"
+ android:indeterminate="true"
+ android:indeterminateTint="#2F7D8A"
+ android:paddingStart="4dp" android:paddingEnd="4dp"
+ android:paddingTop="4dp" android:paddingBottom="4dp"/>""")
+
 print("Applied BlockCraft X design system to the remaining screens.")
