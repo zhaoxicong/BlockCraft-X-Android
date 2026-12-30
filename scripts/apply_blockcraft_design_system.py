@@ -724,4 +724,192 @@ patch_text("layout/bcx_preference_category.xml", [
     ('android:textColor="@color/bcx_accent"', 'android:textColor="@color/secondary_text"'),
 ])
 
+# ------------------------------------------------------- instance editor -----
+# The portrait editor was still upstream's: eleven fields scattered down one
+# scrolling column, each label floating 32dp above its field, no grouping. It
+# is now three labelled groups and a fixed action pair.
+EDITOR = """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent"
+ android:orientation="vertical" android:background="@color/background_app">
+
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:orientation="horizontal" android:gravity="center_vertical"
+  android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp">
+
+  <FrameLayout android:layout_width="52dp" android:layout_height="52dp">
+   <ImageView android:id="@+id/vprof_editor_profile_icon"
+    android:layout_width="52dp" android:layout_height="52dp"
+    android:padding="4dp" android:scaleType="fitCenter"
+    android:contentDescription="配置图标"/>
+   <ImageView android:layout_width="16dp" android:layout_height="16dp"
+    android:layout_gravity="bottom|end" android:background="@drawable/background_icon_edit"
+    android:padding="3dp" android:src="@drawable/ic_edit_profile"
+    android:importantForAccessibility="no"/>
+  </FrameLayout>
+
+  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+   android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+   <TextView android:id="@+id/vprof_editor_profile_name_sub"
+    android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:text="@string/profiles_profile_name"
+    android:textColor="@color/secondary_text" android:textSize="12sp"/>
+   <EditText android:id="@+id/vprof_editor_profile_name"
+    android:layout_width="match_parent" android:layout_height="44dp"
+    android:layout_marginTop="4dp" android:background="@drawable/bcx_input"
+    android:paddingHorizontal="12dp" android:ems="10" android:hint="@string/unnamed"
+    android:importantForAutofill="no" android:inputType="textPersonName"
+    android:maxLines="1" android:textColor="@color/primary_text"
+    android:textColorHint="@color/bcx_text_muted" android:textSize="14sp"/>
+  </LinearLayout>
+ </LinearLayout>
+
+ <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+  android:layout_weight="1" android:clipToPadding="false" android:fadeScrollbars="true"
+  android:scrollbarThumbVertical="@color/bcx_scrollbar_thumb">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:orientation="vertical"
+   android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="4dp">
+
+   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp"
+    android:background="@drawable/bcx_surface">
+    <TextView android:id="@+id/textView4" android:layout_width="match_parent"
+     android:layout_height="wrap_content" android:text="@string/profiles_profile_version"
+     android:textColor="@color/secondary_text" android:textSize="12sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
+     android:layout_marginTop="6dp" android:gravity="center_vertical"
+     android:orientation="horizontal">
+     <TextView android:id="@+id/vprof_editor_version_spinner"
+      android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+      android:background="@drawable/bcx_input" android:ellipsize="end"
+      android:gravity="center_vertical" android:hint="@string/version_select_hint"
+      android:maxLines="1" android:paddingHorizontal="12dp"
+      android:textColor="@color/primary_text" android:textSize="14sp"/>
+     <Button android:id="@+id/vprof_editor_version_button"
+      android:layout_width="wrap_content" android:layout_height="match_parent"
+      android:layout_marginStart="8dp" android:background="@drawable/bcx_tile"
+      android:minHeight="0dp" android:minWidth="0dp" android:paddingHorizontal="18dp"
+      android:text="@string/global_select" android:textAllCaps="false"
+      android:textColor="@color/bcx_accent" android:textSize="14sp"/>
+    </LinearLayout>
+
+    <TextView android:id="@+id/textView7" android:layout_width="match_parent"
+     android:layout_height="wrap_content" android:layout_marginTop="16dp"
+     android:text="@string/default_control" android:textColor="@color/secondary_text"
+     android:textSize="12sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
+     android:layout_marginTop="6dp" android:gravity="center_vertical"
+     android:orientation="horizontal">
+     <TextView android:id="@+id/vprof_editor_ctrl_spinner"
+      android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+      android:background="@drawable/bcx_input" android:ellipsize="end"
+      android:gravity="center_vertical" android:hint="@string/use_global_default"
+      android:maxLines="1" android:paddingHorizontal="12dp"
+      android:textColor="@color/primary_text" android:textSize="14sp"/>
+     <Button android:id="@+id/vprof_editor_ctrl_button"
+      android:layout_width="wrap_content" android:layout_height="match_parent"
+      android:layout_marginStart="8dp" android:background="@drawable/bcx_tile"
+      android:minHeight="0dp" android:minWidth="0dp" android:paddingHorizontal="18dp"
+      android:text="@string/global_select" android:textAllCaps="false"
+      android:textColor="@color/bcx_accent" android:textSize="14sp"/>
+    </LinearLayout>
+   </LinearLayout>
+
+   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="12dp" android:orientation="vertical" android:padding="16dp"
+    android:background="@drawable/bcx_surface">
+    <TextView android:id="@+id/textView2" android:layout_width="match_parent"
+     android:layout_height="wrap_content" android:text="@string/pedit_java_runtime"
+     android:textColor="@color/secondary_text" android:textSize="12sp"/>
+    <Spinner android:id="@+id/vprof_editor_spinner_runtime"
+     android:layout_width="match_parent" android:layout_height="44dp"
+     android:layout_marginTop="6dp" android:background="@drawable/bcx_input"
+     android:paddingHorizontal="12dp"
+     android:popupBackground="@drawable/bcx_popup"/>
+
+    <TextView android:id="@+id/textView3" android:layout_width="match_parent"
+     android:layout_height="wrap_content" android:layout_marginTop="16dp"
+     android:text="@string/pedit_renderer" android:textColor="@color/secondary_text"
+     android:textSize="12sp"/>
+    <Spinner android:id="@+id/vprof_editor_profile_renderer"
+     android:layout_width="match_parent" android:layout_height="44dp"
+     android:layout_marginTop="6dp" android:background="@drawable/bcx_input"
+     android:paddingHorizontal="12dp"
+     android:popupBackground="@drawable/bcx_popup"/>
+
+    <CheckBox android:id="@+id/vprof_editor_profile_angle"
+     android:layout_width="match_parent" android:layout_height="wrap_content"
+     android:layout_marginTop="12dp" android:minHeight="0dp"
+     android:text="@string/use_angle_checkbox" android:textColor="@color/primary_text"
+     android:textSize="14sp"/>
+   </LinearLayout>
+
+   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="12dp" android:orientation="vertical" android:padding="16dp"
+    android:background="@drawable/bcx_surface">
+    <TextView android:id="@+id/textView6" android:layout_width="match_parent"
+     android:layout_height="wrap_content" android:text="@string/pvc_jvmArgs"
+     android:textColor="@color/secondary_text" android:textSize="12sp"/>
+    <EditText android:id="@+id/vprof_editor_jre_args"
+     android:layout_width="match_parent" android:layout_height="44dp"
+     android:layout_marginTop="6dp" android:background="@drawable/bcx_input"
+     android:ems="10" android:hint="@string/use_global_default"
+     android:importantForAutofill="no" android:inputType="text" android:maxLines="1"
+     android:paddingHorizontal="12dp" android:textColor="@color/primary_text"
+     android:textColorHint="@color/bcx_text_muted" android:textSize="14sp"/>
+
+    <TextView android:id="@+id/vprof_editor_beginPathView"
+     android:layout_width="match_parent" android:layout_height="wrap_content"
+     android:layout_marginTop="16dp" android:text="自定义游戏目录"
+     android:textColor="@color/secondary_text" android:textSize="12sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
+     android:layout_marginTop="6dp" android:gravity="center_vertical"
+     android:orientation="horizontal">
+     <TextView android:id="@+id/vprof_editor_path"
+      android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+      android:background="@drawable/bcx_input" android:ellipsize="end"
+      android:gravity="center_vertical" android:hint=".minecraft" android:maxLines="1"
+      android:paddingHorizontal="12dp" android:textColor="@color/primary_text"
+      android:textSize="14sp"/>
+     <Button android:id="@+id/vprof_editor_path_button"
+      android:layout_width="wrap_content" android:layout_height="match_parent"
+      android:layout_marginStart="8dp" android:background="@drawable/bcx_tile"
+      android:minHeight="0dp" android:minWidth="0dp" android:paddingHorizontal="18dp"
+      android:text="@string/global_select" android:textAllCaps="false"
+      android:textColor="@color/bcx_accent" android:textSize="14sp"/>
+    </LinearLayout>
+   </LinearLayout>
+  </LinearLayout>
+ </ScrollView>
+
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:orientation="horizontal"
+  android:paddingStart="16dp" android:paddingEnd="16dp"
+  android:paddingTop="10dp" android:paddingBottom="14dp">
+  <Button android:id="@+id/vprof_editor_save_button"
+   android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1"
+   android:background="@drawable/bcx_play" android:text="@string/global_save"
+   android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="15sp"
+   android:textStyle="bold"/>
+  <Button android:id="@+id/vprof_editor_delete_button"
+   android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1"
+   android:layout_marginStart="12dp" android:background="@drawable/bcx_ghost"
+   android:text="@string/global_delete" android:textAllCaps="false"
+   android:textColor="#B4685F" android:textSize="15sp"/>
+ </LinearLayout>
+</LinearLayout>"""
+
+put("layout/fragment_profile_editor.xml", EDITOR)
+
+# Landscape keeps its two-column shape; it only loses the "PROFILE" eyebrow
+# chip, which is the same web-section-label habit as the old home page.
+land_editor = RES / "layout-land/fragment_profile_editor.xml"
+land_source = land_editor.read_text(encoding="utf-8")
+if 'android:text="PROFILE"' in land_source:
+    land_source = re.sub(r'\s*<TextView[^>]*android:text="PROFILE"[^>]*/>', '',
+                         land_source, flags=re.S)
+    land_editor.write_text(land_source, encoding="utf-8")
+ET.parse(land_editor)
+
 print("Applied the BlockCraft X design system.")
