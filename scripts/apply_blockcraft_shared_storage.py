@@ -29,6 +29,13 @@ replace_once(
         }
     }''',
     '''    private static File getPojavStorageRoot(Context ctx) {
+        // Android 10 (API 29) enforces scoped storage but does not grant the
+        // broad filesystem access used by the public /games directory.
+        // Keep API 29 on app-specific storage; API 30+ requests all-files access.
+        if (SDK_INT == 29) {
+            return ctx.getExternalFilesDir(null);
+        }
+
         File externalRoot = Environment.getExternalStorageDirectory();
         File sharedRoot = new File(externalRoot, "games/BlockCraftX");
         File legacyRoot = ctx.getExternalFilesDir(null);
