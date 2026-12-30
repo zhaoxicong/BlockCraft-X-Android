@@ -64,6 +64,15 @@ put("drawable/bcx_ic_chevron_gray.xml", """<?xml version="1.0" encoding="utf-8"?
  <path android:fillColor="#8A9BA8" android:pathData="M7.41,8.59L12,13.17l4.59,-4.58L18,10l-6,6 -6,-6 1.41,-1.41z"/>
 </vector>""")
 
+# Navigation chevron for preference rows (points right, not down like the
+# spinner arrow above).
+put("drawable/bcx_ic_chevron_right.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+ android:width="16dp" android:height="16dp"
+ android:viewportWidth="24" android:viewportHeight="24">
+ <path android:fillColor="#8A9BA8" android:pathData="M8.59,16.59L13.17,12 8.59,7.41 10,6l6,6 -6,6 -1.41,-1.41z"/>
+</vector>""")
+
 
 # ------------------------------------------------------------- surfaces ----
 put("drawable/bcx_bg.xml", """<?xml version="1.0" encoding="utf-8"?>
@@ -262,22 +271,6 @@ def info_row(text):
 
 def home(portrait=False):
     pad = "16dp" if portrait else "18dp"
-    hero_title = "18sp" if portrait else "19sp"
-    # The activity bar owns the brand and the account, so the hero carries only
-    # the value proposition. That keeps the first action row inside the 226dp
-    # scroll viewport of a 360dp-tall landscape screen.
-    hero = """     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-      android:orientation="vertical" android:paddingHorizontal="18dp"
-      android:paddingVertical="14dp" android:elevation="3dp"
-      android:background="@drawable/bcx_hero">
-      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-       android:text="在手机上运行真正的 Java 版"
-       android:textColor="#17293A" android:textSize="%s" android:textStyle="bold"
-       android:lineSpacingExtra="2dp"/>
-      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-       android:layout_marginTop="5dp" android:text="选择游戏配置，管理 Forge / Fabric 模组，然后开始游戏。"
-       android:textColor="#68808F" android:textSize="11sp" android:lineSpacingExtra="3dp"/>
-     </LinearLayout>""" % hero_title
 
     def tile_row(left, right, margin_top):
         top = (' android:layout_marginTop="%s"' % margin_top) if margin_top else ""
@@ -392,8 +385,6 @@ def home(portrait=False):
    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:paddingStart="%(pad)s" android:paddingEnd="%(pad)s"
     android:paddingTop="4dp" android:paddingBottom="16dp">
-%(hero)s
-
 %(grid)s
 
 %(about)s
@@ -408,7 +399,6 @@ def home(portrait=False):
    android:layout_height="0dp" android:visibility="gone"/>
 </LinearLayout>""" % {
         "pad": pad,
-        "hero": hero,
         "grid": grid,
         "about": about,
         "footer": footer,
@@ -728,6 +718,609 @@ put("layout-land/fragment_mod_version_list.xml", """<?xml version="1.0" encoding
   style="@style/Widget.AppCompat.ProgressBar.Horizontal" android:layout_width="match_parent"
   android:layout_height="2dp" android:layout_marginTop="8dp" android:indeterminate="true"/>
 </LinearLayout>""")
+
+
+# ------------------------------------------------------------ settings ----
+# The preference screens were the last legacy surface: pure white icons on a
+# white card, one painted overlay per row, English-only option text and no
+# grouping. Style them at the theme level so every upstream preference XML
+# (main / video / java / control / misc / renderer / experimental) inherits the
+# same language as the home page without touching a single preference key.
+
+SETTING_ICONS = {
+    "bcx_ic_experimental": "M19.8,18.4L14,10.67V6.5l1.35,-1.69C15.61,4.48 15.38,4 14.96,4H9.04C8.62,4 8.39,4.48 8.65,4.81L10,6.5v4.17L4.2,18.4C3.71,19.06 4.18,20 5,20h14C19.82,20 20.29,19.06 19.8,18.4z",
+    "bcx_ic_language": "M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM18.92,8h-2.95c-0.32,-1.25 -0.78,-2.45 -1.38,-3.56 1.84,0.63 3.37,1.91 4.33,3.56zM12,4.04c0.83,1.2 1.48,2.53 1.91,3.96h-3.82c0.43,-1.43 1.08,-2.76 1.91,-3.96zM4.26,14C4.1,13.36 4,12.69 4,12s0.1,-1.36 0.26,-2h3.38c-0.08,0.66 -0.14,1.32 -0.14,2 0,0.68 0.06,1.34 0.14,2H4.26zM5.08,16h2.95c0.32,1.25 0.78,2.45 1.38,3.56 -1.84,-0.63 -3.37,-1.9 -4.33,-3.56zM8.03,8H5.08c0.96,-1.66 2.49,-2.93 4.33,-3.56C8.81,5.55 8.35,6.75 8.03,8zM12,19.96c-0.83,-1.2 -1.48,-2.53 -1.91,-3.96h3.82c-0.43,1.43 -1.08,2.76 -1.91,3.96zM14.34,14H9.66c-0.09,-0.66 -0.16,-1.32 -0.16,-2 0,-0.68 0.07,-1.35 0.16,-2h4.68c0.09,0.65 0.16,1.32 0.16,2 0,0.68 -0.07,1.34 -0.16,2zM14.59,19.56c0.6,-1.11 1.06,-2.31 1.38,-3.56h2.95c-0.96,1.65 -2.49,2.93 -4.33,3.56zM16.36,14c0.08,-0.66 0.14,-1.32 0.14,-2 0,-0.68 -0.06,-1.34 -0.14,-2h3.38c0.16,0.64 0.26,1.31 0.26,2s-0.1,1.36 -0.26,2h-3.38z",
+    "bcx_ic_bell": "M12,22c1.1,0 2,-0.9 2,-2h-4C10,21.1 10.9,22 12,22zM18,16v-5c0,-3.07 -1.63,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5S10.5,3.17 10.5,4v0.68C7.64,5.36 6,7.92 6,11v5l-2,2v1h16v-1L18,16z",
+    "bcx_ic_mic": "M12,14c1.66,0 2.99,-1.34 2.99,-3L15,5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6C9,12.66 10.34,14 12,14zM17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11H5c0,3.41 2.72,6.23 6,6.72V21h2v-3.28c3.28,-0.48 6,-3.3 6,-6.72H17.3z",
+}
+for name, path in SETTING_ICONS.items():
+    put("drawable/%s.xml" % name, """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+ android:width="24dp" android:height="24dp"
+ android:viewportWidth="24" android:viewportHeight="24"
+ android:tint="#3E8F9B">
+ <path android:fillColor="#FFFFFF" android:pathData="%s"/>
+</vector>""" % path)
+
+# Upstream setting icons are white/grey, so they disappear on a light card.
+# Tint them at the vector root instead of duplicating 14 more drawables.
+TINTED_ICONS = [
+    "ic_setting_control_scale", "ic_setting_engine", "ic_setting_gesture_disable",
+    "ic_setting_gesture_time", "ic_setting_hash_verification", "ic_setting_hide_notch",
+    "ic_setting_java_runtime", "ic_setting_misc", "ic_setting_mouse_speed",
+    "ic_setting_pointer_scale", "ic_setting_ram", "ic_setting_screen_resolution",
+    "ic_setting_video", "ic_menu_custom_controls", "ic_arrow_back_white",
+]
+for name in TINTED_ICONS:
+    icon_path = RES / ("drawable/%s.xml" % name)
+    if not icon_path.is_file():
+        raise SystemExit("settings icon missing: %s" % icon_path)
+    icon_src = icon_path.read_text(encoding="utf-8")
+    if "android:tint=" in icon_src:
+        icon_src = re.sub(r'android:tint="[^"]*"', 'android:tint="#3E8F9B"', icon_src, count=1)
+    else:
+        opening = re.search(r"<vector\b[^>]*>", icon_src)
+        if opening is None:
+            raise SystemExit("settings icon is not a vector: %s" % icon_path)
+        tag = opening.group(0)
+        icon_src = icon_src.replace(tag, tag[:-1] + '\n    android:tint="#3E8F9B">', 1)
+    icon_path.write_text(icon_src, encoding="utf-8")
+    ET.parse(icon_path)
+
+put("drawable/bcx_pref_row.xml", """<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#1A3E8F9B">
+ <item>
+  <shape android:shape="rectangle">
+   <gradient android:angle="270" android:startColor="#FFFFFFFF" android:endColor="#F5FAFC"/>
+   <stroke android:width="1dp" android:color="#E2ECF3"/>
+   <corners android:radius="18dp"/>
+  </shape>
+ </item>
+</ripple>""")
+
+put("drawable/bcx_pref_back.xml", """<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#263E8F9B">
+ <item>
+  <shape android:shape="rectangle">
+   <solid android:color="#EAF5F7"/>
+   <stroke android:width="1dp" android:color="#D5E7EC"/>
+   <corners android:radius="16dp"/>
+  </shape>
+ </item>
+</ripple>""")
+
+put("layout/bcx_preference_row.xml", """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bcx_pref_row"
+    android:paddingStart="14dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <ImageView
+        android:id="@android:id/icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="14dp"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"/>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="#1E2F3E"
+            android:textSize="14sp"/>
+
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textColor="#6A7D8D"
+            android:textSize="11sp"/>
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="10dp"
+        android:src="@drawable/bcx_ic_chevron_right"
+        android:importantForAccessibility="no"/>
+</LinearLayout>""")
+
+put("layout/bcx_preference_switch.xml", """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bcx_pref_row"
+    android:paddingStart="14dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <ImageView
+        android:id="@android:id/icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="14dp"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"/>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="#1E2F3E"
+            android:textSize="14sp"/>
+
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textColor="#6A7D8D"
+            android:textSize="11sp"/>
+    </LinearLayout>
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@android:id/switch_widget"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:clickable="false"
+        android:focusable="false"/>
+</LinearLayout>""")
+
+put("layout/bcx_preference_seekbar.xml", """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bcx_pref_row"
+    android:clipChildren="false"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="8dp">
+
+    <ImageView
+        android:id="@android:id/icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="14dp"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"/>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@android:id/title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="#1E2F3E"
+                android:textSize="14sp"/>
+
+            <TextView
+                android:id="@id/seekbar_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:minWidth="44dp"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textColor="#3E8F9B"
+                android:textSize="13sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textColor="#6A7D8D"
+            android:textSize="11sp"/>
+
+        <SeekBar
+            android:id="@id/seekbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:background="@null"
+            android:clickable="false"
+            android:focusable="false"/>
+    </LinearLayout>
+</LinearLayout>""")
+
+put("layout/bcx_preference_category.xml", """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:letterSpacing="0.08"
+        android:textColor="#3E8F9B"
+        android:textSize="11sp"
+        android:textStyle="bold"/>
+</LinearLayout>""")
+
+put("layout/bcx_preference_back.xml", """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="2dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bcx_pref_back"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp">
+
+    <ImageView
+        android:id="@android:id/icon"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="8dp"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"/>
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#3E8F9B"
+        android:textSize="13sp"
+        android:textStyle="bold"/>
+</LinearLayout>""")
+
+# Theme-level wiring: every preference list, including the ones declared deep
+# inside the video/java/renderer screens, now uses the three row layouts.
+styles_path = RES / "values/styles.xml"
+styles_src = styles_path.read_text(encoding="utf-8")
+preference_theme = """    <style name="BlockCraftPreferenceTheme" parent="@style/PreferenceThemeOverlay.v14.Material">
+        <item name="android:textColorPrimary">@color/primary_text</item>
+        <item name="android:textColorSecondary">@color/secondary_text</item>
+        <item name="colorAccent">@color/minebutton_color</item>
+        <item name="preferenceStyle">@style/BlockCraftPreferenceRow</item>
+        <item name="switchPreferenceStyle">@style/BlockCraftPreferenceSwitchRow</item>
+        <item name="switchPreferenceCompatStyle">@style/BlockCraftPreferenceSwitchRow</item>
+        <item name="seekBarPreferenceStyle">@style/BlockCraftPreferenceSeekBarRow</item>
+        <item name="dialogPreferenceStyle">@style/BlockCraftPreferenceRow</item>
+        <item name="editTextPreferenceStyle">@style/BlockCraftPreferenceRow</item>
+        <item name="preferenceCategoryStyle">@style/BlockCraftPreferenceCategory</item>
+    </style>
+
+    <style name="BlockCraftPreferenceRow">
+        <item name="android:layout">@layout/bcx_preference_row</item>
+        <item name="android:iconSpaceReserved">true</item>
+    </style>
+
+    <style name="BlockCraftPreferenceSwitchRow">
+        <item name="android:layout">@layout/bcx_preference_switch</item>
+        <item name="android:iconSpaceReserved">true</item>
+    </style>
+
+    <style name="BlockCraftPreferenceSeekBarRow">
+        <item name="android:layout">@layout/bcx_preference_seekbar</item>
+        <item name="android:iconSpaceReserved">true</item>
+    </style>
+
+    <style name="BlockCraftPreferenceCategory">
+        <item name="android:layout">@layout/bcx_preference_category</item>
+    </style>"""
+styles_src, count = re.subn(
+    r'    <style name="BlockCraftPreferenceTheme".*?</style>',
+    preference_theme,
+    styles_src,
+    flags=re.S,
+)
+if count != 1:
+    raise SystemExit("BlockCraftPreferenceTheme style not found")
+styles_path.write_text(styles_src, encoding="utf-8")
+ET.parse(styles_path)
+
+# Option text: the upstream English resource contains a crude word and the
+# automatic-JRE switch is hard-coded English in Java. Keep the keys, fix the
+# copy, and give both a Chinese translation next to it.
+def set_string(relative, name, value):
+    path = RES / relative
+    src = path.read_text(encoding="utf-8")
+    src, hits = re.subn(
+        r'(<string\s+name="%s"[^>]*>)[^<]*(</string>)' % name,
+        lambda m: m.group(1) + value + m.group(2),
+        src,
+    )
+    if hits not in (0, 1):
+        raise SystemExit("string %s is duplicated in %s" % (name, relative))
+    path.write_text(src, encoding="utf-8")
+    ET.parse(path)
+
+
+def add_strings(relative, entries):
+    path = RES / relative
+    src = path.read_text(encoding="utf-8")
+    for name, value in entries.items():
+        if 'name="%s"' % name in src:
+            continue
+        src = src.replace(
+            "</resources>",
+            '    <string name="%s">%s</string>\n</resources>' % (name, value),
+            1,
+        )
+    path.write_text(src, encoding="utf-8")
+    ET.parse(path)
+
+
+set_string("values/strings.xml", "preference_category_experimental_settings",
+           "Experimental features")
+set_string("values-zh-rCN/strings.xml", "preference_category_experimental_settings",
+           "实验性功能")
+# The microphone row asked for notification permission in both languages.
+set_string("values/strings.xml", "preference_ask_for_microphone_description",
+           "Click to re-request the microphone permission, required for voice chat mods like Simple Voice Chat.")
+set_string("values-zh-rCN/strings.xml", "preference_ask_for_microphone_description",
+           "点击以重新请求麦克风权限，Simple Voice Chat 等语音聊天模组需要此权限。")
+# The vsync row re-used the sustained-performance description.
+set_string("values/strings.xml", "preference_force_vsync_description",
+           "Force the game to sync with the display refresh rate to reduce tearing.")
+set_string("values-zh-rCN/strings.xml", "preference_force_vsync_description",
+           "强制游戏与屏幕刷新率同步，可减少画面撕裂。")
+add_strings("values/strings.xml", {
+    "bcx_autojre_title": "Disable automatic runtime selection",
+    "bcx_autojre_summary": "BlockCraft X will not pick a Java runtime automatically. Choose the runtime you want in the runtime list.",
+})
+add_strings("values-zh-rCN/strings.xml", {
+    "bcx_autojre_title": "禁用自动选择 Java 运行时",
+    "bcx_autojre_summary": "启动时不再自动挑选 Java 运行时，请在运行时列表中手动指定。",
+})
+
+# Main settings: group the loose permission toggles into a second category and
+# give the experimental entry the icon it was always missing.
+put("xml/pref_main.xml", """<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <net.kdt.pojavlaunch.prefs.BackButtonPreference/>
+
+    <PreferenceCategory android:title="@string/preference_category_main_categories">
+        <Preference
+            android:key="video_screen_setting"
+            android:title="@string/preference_video_title"
+            android:summary="@string/preference_video_description"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceVideoFragment"
+            android:icon="@drawable/ic_setting_video"/>
+        <Preference
+            android:key="control_screen_setting"
+            android:title="@string/preference_control_title"
+            android:summary="@string/preference_control_description"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceControlFragment"
+            android:icon="@drawable/ic_menu_custom_controls"/>
+        <Preference
+            android:key="java_screen_setting"
+            android:title="@string/preference_java_title"
+            android:summary="@string/preference_java_description"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceJavaFragment"
+            android:icon="@drawable/ic_setting_java_runtime"/>
+        <Preference
+            android:key="misc_screen_setting"
+            android:title="@string/preference_misc_title"
+            android:summary="@string/preference_misc_description"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceMiscellaneousFragment"
+            android:icon="@drawable/ic_setting_misc"/>
+        <Preference
+            android:key="experimental_screen_setting"
+            android:title="@string/preference_experimental_title"
+            android:summary="@string/preference_experimental_description"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceExperimentalFragment"
+            android:icon="@drawable/bcx_ic_experimental"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/preference_category_miscellaneous">
+        <SwitchPreference
+            android:key="force_english"
+            android:title="@string/preference_force_english_title"
+            android:summary="@string/preference_force_english_description"
+            android:icon="@drawable/bcx_ic_language"/>
+        <Preference
+            android:key="notification_permission_request"
+            android:title="@string/preference_ask_for_notification_title"
+            android:summary="@string/preference_ask_for_notification_description"
+            android:icon="@drawable/bcx_ic_bell"/>
+        <Preference
+            android:key="microphone_permission_request"
+            android:title="@string/preference_ask_for_microphone_title"
+            android:summary="@string/preference_ask_for_microphone_description"
+            android:icon="@drawable/bcx_ic_mic"/>
+    </PreferenceCategory>
+</PreferenceScreen>""")
+
+# Java runtime screen: same order, but icons for the runtime picker and the RAM
+# slider, and a localized title for the automatic-selection switch.
+put("xml/pref_java.xml", """<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <net.kdt.pojavlaunch.prefs.BackButtonPreference/>
+
+    <PreferenceCategory android:title="@string/preference_category_java_tweaks">
+        <Preference
+            android:key="install_jre"
+            android:persistent="false"
+            android:icon="@drawable/ic_setting_java_runtime"
+            android:title="@string/multirt_title"
+            android:summary="@string/multirt_subtitle"/>
+        <net.kdt.pojavlaunch.prefs.CustomSeekBarPreference
+            android:key="allocation"
+            android:icon="@drawable/ic_setting_ram"
+            android:title="@string/mcl_memory_allocation"
+            android:summary="@string/mcl_memory_allocation_subtitle"
+            app2:showSeekBarValue="true"
+            app2:min="@integer/memory_seekbar_min"
+            app2:seekBarIncrement="@integer/memory_seekbar_increment"
+            app2:selectable="false"/>
+        <androidx.preference.EditTextPreference
+            android:key="javaArgs"
+            android:title="@string/mcl_setting_title_javaargs"
+            android:summary="@string/mcl_setting_subtitle_javaargs"
+            android:dialogTitle="@string/mcl_setting_title_javaargs"
+            android:singleLine="true"/>
+        <SwitchPreference
+            android:key="disable_autojre_select"
+            android:defaultValue="false"
+            android:title="@string/bcx_autojre_title"
+            android:summary="@string/bcx_autojre_summary"/>
+    </PreferenceCategory>
+</PreferenceScreen>""")
+
+# The controls screen used app2:icon, which Preference ignores, so the entry
+# silently rendered without an icon.
+control_path = RES / "xml/pref_control.xml"
+control_src = control_path.read_text(encoding="utf-8")
+control_src, count = re.subn(r'app2:icon="@drawable/ic_menu_custom_controls"',
+                             'android:icon="@drawable/ic_menu_custom_controls"',
+                             control_src)
+if count != 1:
+    raise SystemExit("pref_control icon anchor not found")
+control_path.write_text(control_src, encoding="utf-8")
+ET.parse(control_path)
+
+# Java side: drop the per-row painted cards (rows now carry their own surface),
+# restore readable slider titles, and give the back row its own layout.
+ROOT = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch")
+settings_java = ROOT / "prefs/screens/LauncherPreferenceFragment.java"
+settings_src = settings_java.read_text(encoding="utf-8")
+settings_src, count = re.subn(
+    r'\n    @Override\n    public void onViewCreated\(@NonNull View view, @Nullable Bundle savedInstanceState\) \{.*?\n    \}\n',
+    '''
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // Liquid Glass settings root: same gradient as the home page, inset
+        // cards per row, no painted overlay and no list dividers.
+        view.setBackgroundResource(R.drawable.bcx_bg);
+        if (view instanceof androidx.recyclerview.widget.RecyclerView) {
+            androidx.recyclerview.widget.RecyclerView list =
+                    (androidx.recyclerview.widget.RecyclerView) view;
+            float density = getResources().getDisplayMetrics().density;
+            int side = Math.round(12 * density);
+            list.setClipToPadding(false);
+            list.setPadding(side, Math.round(8 * density), side, Math.round(28 * density));
+            list.setVerticalScrollBarEnabled(false);
+        }
+    }
+''',
+    settings_src,
+    flags=re.S,
+)
+if count != 1:
+    raise SystemExit("settings onViewCreated anchor not found")
+settings_java.write_text(settings_src, encoding="utf-8")
+
+seekbar_java = ROOT / "prefs/CustomSeekBarPreference.java"
+seekbar_src = seekbar_java.read_text(encoding="utf-8")
+if "titleTextView.setTextColor(Color.WHITE);" in seekbar_src:
+    seekbar_src = seekbar_src.replace(
+        "titleTextView.setTextColor(Color.WHITE);",
+        "titleTextView.setTextColor(Color.rgb(30, 47, 62));",
+        1,
+    )
+elif "titleTextView.setTextColor(Color.rgb(30, 47, 62));" not in seekbar_src:
+    raise SystemExit("slider title colour anchor not found")
+# The value sits in its own column at the end of the row, so align it there.
+seekbar_src = seekbar_src.replace(
+    "mTextView.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);",
+    "mTextView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);",
+    1,
+)
+seekbar_java.write_text(seekbar_src, encoding="utf-8")
+
+back_java = ROOT / "prefs/BackButtonPreference.java"
+back_src = back_java.read_text(encoding="utf-8")
+if "R.layout.bcx_preference_back" not in back_src:
+    anchor = "            setIcon(R.drawable.ic_arrow_back_white);"
+    if anchor not in back_src:
+        raise SystemExit("back preference icon anchor not found")
+    back_src = back_src.replace(
+        anchor,
+        anchor + "\n            setLayoutResource(R.layout.bcx_preference_back);",
+        1,
+    )
+    back_java.write_text(back_src, encoding="utf-8")
+
+java_pref = ROOT / "prefs/screens/LauncherPreferenceJavaFragment.java"
+java_pref_src = java_pref.read_text(encoding="utf-8")
+java_pref_src, count = re.subn(
+    r'mSwitchAutoJRE\.setSummary\("Stops automatic selection of which runtime to use in \\"".*?\);',
+    "mSwitchAutoJRE.setSummary(R.string.bcx_autojre_summary);",
+    java_pref_src,
+    flags=re.S,
+)
+if count != 1:
+    raise SystemExit("automatic runtime summary anchor not found")
+java_pref.write_text(java_pref_src, encoding="utf-8")
 
 
 # ------------------------------------------------------------- manifest ----
