@@ -29,12 +29,29 @@ replace_once(
         }
     }''',
     '''    private static File getPojavStorageRoot(Context ctx) {
-        File sharedRoot = new File(Environment.getExternalStorageDirectory(), "games/BlockCraftX");
+        File externalRoot = Environment.getExternalStorageDirectory();
+        File sharedRoot = new File(externalRoot, "games/BlockCraftX");
         File legacyRoot = ctx.getExternalFilesDir(null);
 
-        // Keep existing installations on their current data directory until a
-        // dedicated, user-confirmed migration is implemented. New installs use
-        // the shared path so external file managers can manage mods and worlds.
+        // An explicit player selection always wins over compatibility fallback.
+        String selectedPath = ctx.getSharedPreferences("blockcraft_storage", Context.MODE_PRIVATE)
+                .getString("game_home", null);
+        if (selectedPath != null && !selectedPath.trim().isEmpty()) {
+            try {
+                File selected = new File(selectedPath).getCanonicalFile();
+                File publicRoot = externalRoot.getCanonicalFile();
+                String publicPrefix = publicRoot.getPath() + File.separator;
+                if (selected.getPath().startsWith(publicPrefix) && selected.isDirectory()
+                        && selected.canRead() && selected.canWrite()) {
+                    return selected;
+                }
+                Log.w("BlockCraftStorage", "Ignoring invalid or inaccessible selected game directory: " + selectedPath);
+            } catch (IOException e) {
+                Log.w("BlockCraftStorage", "Unable to validate selected game directory", e);
+            }
+        }
+
+        // Preserve legacy data until the player explicitly chooses another directory.
         File sharedGame = new File(sharedRoot, ".minecraft");
         File legacyGame = legacyRoot == null ? null : new File(legacyRoot, ".minecraft");
         if (legacyGame != null && legacyGame.isDirectory()
@@ -42,6 +59,23 @@ replace_once(
             return legacyRoot;
         }
         return sharedRoot;
+    }
+
+    /** Persist a player-selected public filesystem directory for the next startup. */
+    public static boolean setGameHomeDirectory(Context ctx, String path) {
+        if (path == null || path.trim().isEmpty()) return false;
+        try {
+            File selected = new File(path).getCanonicalFile();
+            File publicRoot = Environment.getExternalStorageDirectory().getCanonicalFile();
+            String publicPrefix = publicRoot.getPath() + File.separator;
+            if (!selected.getPath().startsWith(publicPrefix) || !selected.isDirectory()
+                    || !selected.canRead() || !selected.canWrite()) return false;
+            return ctx.getSharedPreferences("blockcraft_storage", Context.MODE_PRIVATE)
+                    .edit().putString("game_home", selected.getPath()).commit();
+        } catch (IOException e) {
+            Log.w("BlockCraftStorage", "Unable to save selected game directory", e);
+            return false;
+        }
     }'''
 )
 
