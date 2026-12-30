@@ -52,7 +52,7 @@ add_strings("values/strings.xml", {
     "bcx_preset_modern_title": "Modern GL - heavy mods",
     "bcx_preset_modern_summary": "Kopper Zink with the bundled Turnip driver",
     "bcx_preset_driver_title": "Modern GL - system driver",
-    "bcx_preset_driver_summary": "Kopper Zink on the phone's own Vulkan driver",
+    "bcx_preset_driver_summary": "Kopper Zink on the phone\\'s own Vulkan driver",
     "bcx_preset_applied": "Renderer preset applied. Re-enter the game to use it.",
     "bcx_preset_unsupported": "This preset needs a renderer this device cannot run.",
     "bcx_preset_unavailable": "Not available on this device",
