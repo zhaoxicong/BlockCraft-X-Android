@@ -38,6 +38,7 @@ jobs:
           mkdir -p scripts
           cp .blockcraftx-config/scripts/apply_blockcraft_branding.py scripts/
           cp .blockcraftx-config/scripts/check_elf_alignment.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_16kb_alignment.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_ui_v2.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_liquid_glass.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_launcher_redesign.py scripts/
@@ -46,7 +47,7 @@ jobs:
 
       - name: Validate BlockCraft X build scripts
         run: |
-          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_launcher_redesign.py scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py
+          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_16kb_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_launcher_redesign.py scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -85,6 +86,10 @@ jobs:
           repo: AngelAuraMC/angelauramc-openjdk-build
           branch: buildjre8
           name: jre8-pojav
+
+      - name: Configure 16 KB native ELF alignment
+        run: |
+          python3 scripts/apply_blockcraft_16kb_alignment.py
 
       - name: Generate language list
         run: |
