@@ -141,12 +141,14 @@ jobs:
           ./gradlew --no-daemon :app_pojavlauncher:assembleDebug
 
       - name: Audit native ELF 16 KB alignment
-        if: always()
+        # An APK must exist before the audit can run. Do not turn an earlier
+        # patch/build failure into a second, misleading "no APK found" error.
+        if: success()
         run: |
           python3 scripts/check_elf_alignment.py
 
       - name: Upload ELF alignment report
-        if: always()
+        if: always() && hashFiles('elf-16kb-alignment-report.txt') != ''
         uses: actions/upload-artifact@v4
         with:
           name: native-elf-16kb-alignment-report
