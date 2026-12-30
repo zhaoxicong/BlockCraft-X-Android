@@ -47,8 +47,8 @@ replace_once(
 test = JAVA / "TestStorageActivity.java"
 replace_once(
     test,
-    "import android.content.pm.PackageManager;\\nimport android.os.Build;",
-    "import android.content.pm.PackageManager;\\nimport android.net.Uri;\\nimport android.os.Build;\\nimport android.provider.Settings;"
+    "import android.content.pm.PackageManager;\nimport android.os.Build;",
+    "import android.content.pm.PackageManager;\nimport android.net.Uri;\nimport android.os.Build;\nimport android.provider.Settings;"
 )
 replace_once(
     test,
@@ -109,7 +109,7 @@ manifest = MANIFEST.read_text(encoding="utf-8")
 anchor = '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
 if manifest.count(anchor) != 1:
     raise SystemExit("Manifest permission anchor not found uniquely")
-manifest = manifest.replace(anchor, anchor + '\\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />', 1)
+manifest = manifest.replace(anchor, anchor + '\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />', 1)
 MANIFEST.write_text(manifest, encoding="utf-8")
 ET.parse(MANIFEST)
 
