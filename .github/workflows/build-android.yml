@@ -40,12 +40,12 @@ jobs:
           cp .blockcraftx-config/scripts/check_elf_alignment.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_ui_v2.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_liquid_glass.py scripts/
-          cp .blockcraftx-config/scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py scripts/
+          cp .blockcraftx-config/scripts/apply_blockcraft_management_ui.py scripts/
           cp .blockcraftx-config/scripts/apply_blockcraft_shared_storage.py scripts/
 
       - name: Validate BlockCraft X build scripts
         run: |
-          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_management_ui.py
+          python3 -m py_compile scripts/apply_blockcraft_branding.py scripts/check_elf_alignment.py scripts/apply_blockcraft_ui_v2.py scripts/apply_blockcraft_liquid_glass.py scripts/apply_blockcraft_management_ui.py scripts/apply_blockcraft_shared_storage.py
 
       - name: Set up JDK
         uses: actions/setup-java@v4
