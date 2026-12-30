@@ -54,7 +54,7 @@ home = """<?xml version="1.0" encoding="utf-8"?>
  </LinearLayout>
  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
   android:layout_marginTop="10dp" android:orientation="horizontal">
-  <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.82"
+  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="0.82"
    android:orientation="vertical" android:padding="12dp" android:background="@drawable/bcx_surface">
    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIBRARY"
     android:textColor="#70E3D0" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.16"/>
@@ -81,7 +81,7 @@ home = """<?xml version="1.0" encoding="utf-8"?>
    <com.kdt.mcgui.LauncherMenuButton android:id="@+id/share_logs_button" style="@style/LauncherMenuButton.Universal"
     android:layout_width="match_parent" android:layout_height="40dp" android:drawableStart="@android:drawable/ic_menu_share" android:text="导出运行日志"/>
   </LinearLayout>
-  <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.62"
+  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.62"
    android:layout_marginHorizontal="10dp" android:orientation="vertical" android:padding="18dp" android:background="@drawable/bcx_hero">
    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="READY WHEN YOU ARE"
     android:textColor="#70E3D0" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.16"/>
@@ -105,7 +105,7 @@ home = """<?xml version="1.0" encoding="utf-8"?>
     android:layout_marginTop="9dp" android:background="@drawable/bcx_play" android:text="启动 Minecraft"
     android:textAllCaps="false" android:textColor="#071923"/>
   </LinearLayout>
-  <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.90" android:orientation="vertical">
+  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="0.90" android:orientation="vertical">
    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CONTENT HUB"
     android:textColor="#70E3D0" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.15" android:padding="4dp"/>
    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
@@ -136,9 +136,6 @@ def make_home_scrollable(source):
     replacements = [
         (' <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"\n  android:layout_marginTop="10dp" android:orientation="horizontal">',
          '<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"\n  android:layout_marginTop="10dp" android:fillViewport="false" android:clipToPadding="false"\n  android:scrollbars="vertical">\n <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'),
-        ('android:layout_weight="0.82"\n   android:orientation="vertical"', 'android:layout_weight="0.82"\n   android:layout_height="wrap_content" android:orientation="vertical"'),
-        ('android:layout_weight="1.62"\n   android:layout_marginHorizontal="10dp" android:orientation="vertical"', 'android:layout_weight="1.62"\n   android:layout_height="wrap_content" android:layout_marginHorizontal="10dp" android:orientation="vertical"'),
-        ('android:layout_weight="0.90" android:orientation="vertical"', 'android:layout_weight="0.90" android:layout_height="wrap_content" android:orientation="vertical"'),
         ('android:layout_height="0dp" android:layout_weight="1"\n    android:layout_marginTop="5dp"', 'android:layout_height="wrap_content" android:minHeight="126dp"\n    android:layout_marginTop="5dp"'),
         ('android:layout_height="0dp" android:layout_weight="1"\n    android:layout_marginTop="9dp"', 'android:layout_height="wrap_content" android:minHeight="126dp"\n    android:layout_marginTop="9dp"'),
         (' </LinearLayout>\n <View android:id="@+id/_background_display_view"', ' </LinearLayout>\n </ScrollView>\n <View android:id="@+id/_background_display_view"'),
